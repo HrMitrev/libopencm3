@@ -82,7 +82,7 @@ Data is written to the SPI interface.
 void spi_write(const uintptr_t spi, const uint32_t data)
 {
 	/* Write data (8, 16 or 32-bits, depending on DFF) into TXDR. */
-	SPI_TXDR(spi) = data;
+	*(volatile uint32_t *)SPI_TXDR(spi) = data;
 	SPI_CR1(spi) |= SPI_CR1_CSTART;
 }
 
@@ -122,7 +122,7 @@ uint32_t spi_read(const uintptr_t spi)
 		continue;
 
 	/* Read the data (8, 16 or 32-bits, depending on DFF bit) from RXDR. */
-	return SPI_RXDR(spi);
+	return *(volatile uint32_t *)SPI_RXDR(spi);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -154,7 +154,7 @@ Data is written to the SPI interface.
 void spi_write8(const uintptr_t spi, const uint8_t data)
 {
 	/* Write data (8-bits) into TXDR. */
-	SPI_TXDR(spi) = data;
+	*(volatile uint8_t *)SPI_TXDR(spi) = data;
 	SPI_CR1(spi) |= SPI_CR1_CSTART;
 }
 
@@ -174,7 +174,7 @@ uint8_t spi_read8(const uintptr_t spi)
 		continue;
 
 	/* Read the data (8-bits) from RXDR. */
-	return SPI_RXDR(spi);
+	return *(volatile uint8_t *)SPI_RXDR(spi);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -206,7 +206,7 @@ Data is written to the SPI interface.
 void spi_write16(const uintptr_t spi, const uint16_t data)
 {
 	/* Write data (16-bits) into TXDR. */
-	SPI_TXDR(spi) = data;
+	*(volatile uint16_t *)SPI_TXDR(spi) = data;
 	SPI_CR1(spi) |= SPI_CR1_CSTART;
 }
 
@@ -226,7 +226,7 @@ uint16_t spi_read16(const uintptr_t spi)
 		continue;
 
 	/* Read the data (16-bits) from RXDR. */
-	return SPI_RXDR(spi);
+	return *(volatile uint16_t *)SPI_RXDR(spi);
 }
 
 /*---------------------------------------------------------------------------*/

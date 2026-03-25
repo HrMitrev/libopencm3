@@ -100,13 +100,13 @@
 #define SPI3_AUTOCR          SPI_AUTOCR(SPI3_BASE)
 
 /* Transmit data register (SPIx_TXDR) */
-#define SPI_TXDR(spi_base) MMIO32((spi_base) + 0x20U)
+#define SPI_TXDR(spi_base) ((volatile void *)((spi_base) + 0x20U))
 #define SPI1_TXDR          SPI_TXDR(SPI1_BASE)
 #define SPI2_TXDR          SPI_TXDR(SPI2_BASE)
 #define SPI3_TXDR          SPI_TXDR(SPI3_BASE)
 
 /* Receive data register (SPIx_RXDR) */
-#define SPI_RXDR(spi_base) MMIO32((spi_base) + 0x30U)
+#define SPI_RXDR(spi_base) ((volatile void *)((spi_base) + 0x30U))
 #define SPI1_RXDR          SPI_RXDR(SPI1_BASE)
 #define SPI2_RXDR          SPI_RXDR(SPI2_BASE)
 #define SPI3_RXDR          SPI_RXDR(SPI3_BASE)
