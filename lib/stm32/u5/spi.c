@@ -530,7 +530,7 @@ bool spi_init_master(const uintptr_t spi, const uint32_t baud_rate, const uint32
 	 * This puts the peripheral into SPI controller mode. Default to multi-controller mode.
 	 */
 	SPI_CFG2(spi) = (SPI_CFG2(spi) & ~(SPI_CFG2_CPOL | SPI_CFG2_CPHA | SPI_CFG2_LSBFIRST | SPI_CFG2_SP_MASK)) |
-		SPI_CFG2_MASTER | cpol | cpha | lsbfirst | protocol | SPI_CFG2_AFCNTR | SPI_CFG2_SSM | SPI_CFG2_SSIOP;
+		SPI_CFG2_MASTER | cpol | cpha | lsbfirst | protocol | SPI_CFG2_SSM | SPI_CFG2_SSIOP;
 
 	/* Configure the transfer size in blocks to 0 for now */
 	SPI_CR2(spi) &= ~SPI_CR1_TSIZE_MASK;
