@@ -58,33 +58,33 @@
 #define CKMD_WDTTEST                    MMIO32(CKMD_BASE + 0x304U)
 #define CKMD_WDTLOCK                    MMIO32(CKMD_BASE + 0x308U)
 
-/* --- CKMD_HFXTINIT field shifts and masks -------------------------------- */
+/* --- CKMD_HFXTINIT field shifts and unshifted masks ---------------------- */
 
 #define CKMD_HFXTINIT_AMPTHR_SHIFT      23U
-#define CKMD_HFXTINIT_AMPTHR_MASK       (0x7FU << CKMD_HFXTINIT_AMPTHR_SHIFT)
+#define CKMD_HFXTINIT_AMPTHR_MASK       0x7FU
 #define CKMD_HFXTINIT_IDAC_SHIFT        16U
-#define CKMD_HFXTINIT_IDAC_MASK         (0x7FU << CKMD_HFXTINIT_IDAC_SHIFT)
+#define CKMD_HFXTINIT_IDAC_MASK         0x7FU
 #define CKMD_HFXTINIT_IREF_SHIFT        12U
-#define CKMD_HFXTINIT_IREF_MASK         (0x0FU << CKMD_HFXTINIT_IREF_SHIFT)
+#define CKMD_HFXTINIT_IREF_MASK         0x0FU
 #define CKMD_HFXTINIT_Q2CAP_SHIFT       6U
-#define CKMD_HFXTINIT_Q2CAP_MASK        (0x3FU << CKMD_HFXTINIT_Q2CAP_SHIFT)
+#define CKMD_HFXTINIT_Q2CAP_MASK        0x3FU
 #define CKMD_HFXTINIT_Q1CAP_SHIFT       0U
-#define CKMD_HFXTINIT_Q1CAP_MASK        (0x3FU << CKMD_HFXTINIT_Q1CAP_SHIFT)
+#define CKMD_HFXTINIT_Q1CAP_MASK        0x3FU
 
-/* --- CKMD_HFXTTARG field shifts and masks -------------------------------- */
+/* --- CKMD_HFXTTARG field shifts and unshifted masks ---------------------- */
 
 #define CKMD_HFXTTARG_AMPHYST_SHIFT     30U
-#define CKMD_HFXTTARG_AMPHYST_MASK      (0x03U << CKMD_HFXTTARG_AMPHYST_SHIFT)
+#define CKMD_HFXTTARG_AMPHYST_MASK      0x03U
 #define CKMD_HFXTTARG_AMPTHR_SHIFT      23U
-#define CKMD_HFXTTARG_AMPTHR_MASK       (0x7FU << CKMD_HFXTTARG_AMPTHR_SHIFT)
+#define CKMD_HFXTTARG_AMPTHR_MASK       0x7FU
 #define CKMD_HFXTTARG_IDAC_SHIFT        16U
-#define CKMD_HFXTTARG_IDAC_MASK         (0x7FU << CKMD_HFXTTARG_IDAC_SHIFT)
+#define CKMD_HFXTTARG_IDAC_MASK         0x7FU
 #define CKMD_HFXTTARG_IREF_SHIFT        12U
-#define CKMD_HFXTTARG_IREF_MASK         (0x0FU << CKMD_HFXTTARG_IREF_SHIFT)
+#define CKMD_HFXTTARG_IREF_MASK         0x0FU
 #define CKMD_HFXTTARG_Q2CAP_SHIFT       6U
-#define CKMD_HFXTTARG_Q2CAP_MASK        (0x3FU << CKMD_HFXTTARG_Q2CAP_SHIFT)
+#define CKMD_HFXTTARG_Q2CAP_MASK        0x3FU
 #define CKMD_HFXTTARG_Q1CAP_SHIFT       0U
-#define CKMD_HFXTTARG_Q1CAP_MASK        (0x3FU << CKMD_HFXTTARG_Q1CAP_SHIFT)
+#define CKMD_HFXTTARG_Q1CAP_MASK        0x3FU
 
 /* --- CKMD Watchdog values ------------------------------------------------ */
 

@@ -36,15 +36,15 @@
 
 /* --- Flash geometry ------------------------------------------------------ */
 
-#define CC23XX_FLASH_1T_SECTOR_SIZE     2048U
-#define CC23XX_FLASH_2T_SECTOR_SIZE     1024U
-#define CC23XX_FLASH_SECTOR_SIZE        CC23XX_FLASH_1T_SECTOR_SIZE
+#define FLASH_1T_SECTOR_SIZE            2048U
+#define FLASH_2T_SECTOR_SIZE            1024U
+#define FLASH_SECTOR_SIZE               FLASH_1T_SECTOR_SIZE
 
 /* --- Flash controller registers ------------------------------------------ */
 
-#define FLASH_STATCMD                   MMIO32(FLASH_BASE + 0x3D0U)
-#define FLASH_STATADDR                  MMIO32(FLASH_BASE + 0x3D4U)
-#define FLASH_STATMODE                  MMIO32(FLASH_BASE + 0x3DCU)
+#define FLASH_STATCMD                   MMIO32(FLASH_CTRL_BASE + 0x3D0U)
+#define FLASH_STATADDR                  MMIO32(FLASH_CTRL_BASE + 0x3D4U)
+#define FLASH_STATMODE                  MMIO32(FLASH_CTRL_BASE + 0x3DCU)
 
 /* --- FLASH_STATCMD values ------------------------------------------------ */
 
@@ -70,7 +70,7 @@ bool flash_fsm_is_ready(void);
 bool flash_fsm_passed(void);
 uint32_t flash_erase_sector(uint32_t sector_addr);
 uint32_t flash_erase_bank(void);
-uint32_t flash_program(const uint8_t *data, uint32_t addr, uint32_t count);
+uint32_t flash_program(uint32_t addr, const uint8_t *data, uint32_t len);
 
 END_DECLS
 

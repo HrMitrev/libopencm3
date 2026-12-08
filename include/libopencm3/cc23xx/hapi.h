@@ -35,21 +35,21 @@
 /**@{*/
 
 /** Address of the HAPI function pointer table in CC23xx ROM */
-#define CC23XX_HAPI_TABLE_ADDR          (ROM_BASE + 0x004CU)
+#define HAPI_TABLE_ADDR                 (ROM_BASE + 0x004CU)
 
 /** Magic key required by ROM HAPI flash erase/program entry points */
-#define CC23XX_FLASH_API_KEY            (0xB7E3A08FU)
+#define HAPI_FLASH_API_KEY              (0xB7E3A08FU)
 
 /** ROM HAPI SHA-256 hash type and status codes */
-#define CC23XX_SHA2_HASH_TYPE_256       0U
-#define CC23XX_SHA2_STATUS_SUCCESS      ((int_fast16_t)0)
-#define CC23XX_SHA2_STATUS_ERROR        ((int_fast16_t)-100)
-#define CC23XX_SHA2_STATUS_UNSUPPORTED  ((int_fast16_t)-102)
-#define CC23XX_SHA2_STATUS_LEN_TOO_BIG  ((int_fast16_t)-103)
-#define CC23XX_SHA2_STATUS_NULL_INPUT   ((int_fast16_t)-104)
+#define HAPI_SHA2_HASH_TYPE_256         0U
+#define HAPI_SHA2_STATUS_SUCCESS        ((int_fast16_t)0)
+#define HAPI_SHA2_STATUS_ERROR          ((int_fast16_t)-100)
+#define HAPI_SHA2_STATUS_UNSUPPORTED    ((int_fast16_t)-102)
+#define HAPI_SHA2_STATUS_LEN_TOO_BIG    ((int_fast16_t)-103)
+#define HAPI_SHA2_STATUS_NULL_INPUT     ((int_fast16_t)-104)
 
 /** ROM SHA-256 working state (binary layout mandated by CC23xx ROM) */
-struct cc23xx_sha256_ctx {
+struct hapi_sha256_ctx {
 	uint32_t bits_processed;
 	int8_t offset_wb;
 	uint8_t reserved[3];
@@ -58,7 +58,7 @@ struct cc23xx_sha256_ctx {
 };
 
 /** CC23xx ROM HAPI dispatch table at 0x0F00004C */
-struct cc23xx_hapi_table {
+struct hapi_table {
 	/*  0: Enter standby power state */
 	void (*enter_standby)(const uint32_t *copy_list);
 	/*  1: Calculate CRC-32 over nbytes at data */
@@ -83,17 +83,17 @@ struct cc23xx_hapi_table {
 	/*  9: Drop bootloader privileges and jump to CCFG pAppVtor */
 	void (*enter_application)(void);
 	/* 10: One-shot SHA-256 hash */
-	int_fast16_t (*sha256_hash_data)(struct cc23xx_sha256_ctx *ctx,
+	int_fast16_t (*sha256_hash_data)(struct hapi_sha256_ctx *ctx,
 					 uint32_t hash_type, const void *data,
 					 size_t len, uint32_t digest[8]);
 	/* 11: Initialize multi-part SHA-256 state */
-	int_fast16_t (*sha256_start)(struct cc23xx_sha256_ctx *ctx,
+	int_fast16_t (*sha256_start)(struct hapi_sha256_ctx *ctx,
 				     uint32_t hash_type);
 	/* 12: Feed data into multi-part SHA-256 */
-	int_fast16_t (*sha256_add_data)(struct cc23xx_sha256_ctx *ctx,
+	int_fast16_t (*sha256_add_data)(struct hapi_sha256_ctx *ctx,
 					const void *data, size_t len);
 	/* 13: Finalize multi-part SHA-256 into 32-bit-aligned digest */
-	int_fast16_t (*sha256_finalize)(struct cc23xx_sha256_ctx *ctx,
+	int_fast16_t (*sha256_finalize)(struct hapi_sha256_ctx *ctx,
 					uint32_t digest[8]);
 	/* 14: Perform a full device reset (does not return) */
 	void (*reset_device)(void);
@@ -110,93 +110,91 @@ struct cc23xx_hapi_table {
 };
 
 /* NOLINTBEGIN(performance-no-int-to-ptr,clang-diagnostic-int-to-pointer-cast) */
-#define CC23XX_HAPI ((const struct cc23xx_hapi_table *)(uintptr_t)CC23XX_HAPI_TABLE_ADDR)
+#define HAPI_TABLE ((const struct hapi_table *)(uintptr_t)HAPI_TABLE_ADDR)
 /* NOLINTEND(performance-no-int-to-ptr,clang-diagnostic-int-to-pointer-cast) */
 
 BEGIN_DECLS
 
-static inline void cc23xx_hapi_enter_standby(const uint32_t *copy_list)
+static inline void hapi_enter_standby(const uint32_t *copy_list)
 {
-	CC23XX_HAPI->enter_standby(copy_list);
+	HAPI_TABLE->enter_standby(copy_list);
 }
 
-static inline uint32_t cc23xx_hapi_crc32(const uint8_t *data, uint32_t nbytes)
+static inline uint32_t hapi_crc32(const uint8_t *data, uint32_t nbytes)
 {
-	return CC23XX_HAPI->crc32(data, nbytes);
+	return HAPI_TABLE->crc32(data, nbytes);
 }
 
-static inline void cc23xx_hapi_apply_copy_list(const uint32_t *list)
+static inline void hapi_apply_copy_list(const uint32_t *list)
 {
-	CC23XX_HAPI->apply_copy_list(list);
+	HAPI_TABLE->apply_copy_list(list);
 }
 
-static inline uint32_t cc23xx_hapi_flash_sector_erase(uint32_t key,
-						      uint32_t sector_addr)
+static inline uint32_t hapi_flash_sector_erase(uint32_t key,
+					       uint32_t sector_addr)
 {
-	return CC23XX_HAPI->flash_sector_erase(key, sector_addr);
+	return HAPI_TABLE->flash_sector_erase(key, sector_addr);
 }
 
-static inline uint32_t cc23xx_hapi_flash_bank_erase(uint32_t key)
+static inline uint32_t hapi_flash_bank_erase(uint32_t key)
 {
-	return CC23XX_HAPI->flash_bank_erase(key);
+	return HAPI_TABLE->flash_bank_erase(key);
 }
 
-static inline uint32_t cc23xx_hapi_flash_program(uint32_t key,
-						 const uint8_t *data,
-						 uint32_t addr, uint32_t nbytes)
+static inline uint32_t hapi_flash_program(uint32_t key, const uint8_t *data,
+					  uint32_t addr, uint32_t nbytes)
 {
-	return CC23XX_HAPI->flash_program(key, data, addr, nbytes);
+	return HAPI_TABLE->flash_program(key, data, addr, nbytes);
 }
 
-static inline uint32_t cc23xx_hapi_count_bits(uint32_t word)
+static inline uint32_t hapi_count_bits(uint32_t word)
 {
-	return CC23XX_HAPI->count_bits(word);
+	return HAPI_TABLE->count_bits(word);
 }
 
-static inline void cc23xx_hapi_enter_application(void)
+static inline void hapi_enter_application(void)
 {
-	CC23XX_HAPI->enter_application();
+	HAPI_TABLE->enter_application();
 }
 
-static inline int_fast16_t cc23xx_hapi_sha256_hash_data(
-	struct cc23xx_sha256_ctx *ctx, const void *data, size_t len,
-	uint32_t digest[8])
+static inline int_fast16_t hapi_sha256_hash_data(struct hapi_sha256_ctx *ctx,
+						 const void *data, size_t len,
+						 uint32_t digest[8])
 {
-	return CC23XX_HAPI->sha256_hash_data(ctx, CC23XX_SHA2_HASH_TYPE_256,
-					     data, len, digest);
+	return HAPI_TABLE->sha256_hash_data(ctx, HAPI_SHA2_HASH_TYPE_256, data,
+					    len, digest);
 }
 
-static inline int_fast16_t cc23xx_hapi_sha256_start(
-	struct cc23xx_sha256_ctx *ctx)
+static inline int_fast16_t hapi_sha256_start(struct hapi_sha256_ctx *ctx)
 {
-	return CC23XX_HAPI->sha256_start(ctx, CC23XX_SHA2_HASH_TYPE_256);
+	return HAPI_TABLE->sha256_start(ctx, HAPI_SHA2_HASH_TYPE_256);
 }
 
-static inline int_fast16_t cc23xx_hapi_sha256_add_data(
-	struct cc23xx_sha256_ctx *ctx, const void *data, size_t len)
+static inline int_fast16_t hapi_sha256_add_data(struct hapi_sha256_ctx *ctx,
+						const void *data, size_t len)
 {
-	return CC23XX_HAPI->sha256_add_data(ctx, data, len);
+	return HAPI_TABLE->sha256_add_data(ctx, data, len);
 }
 
-static inline int_fast16_t cc23xx_hapi_sha256_finalize(
-	struct cc23xx_sha256_ctx *ctx, uint32_t digest[8])
+static inline int_fast16_t hapi_sha256_finalize(struct hapi_sha256_ctx *ctx,
+						uint32_t digest[8])
 {
-	return CC23XX_HAPI->sha256_finalize(ctx, digest);
+	return HAPI_TABLE->sha256_finalize(ctx, digest);
 }
 
-static inline void cc23xx_hapi_reset_device(void)
+static inline void hapi_reset_device(void)
 {
-	CC23XX_HAPI->reset_device();
+	HAPI_TABLE->reset_device();
 }
 
-static inline void cc23xx_hapi_wait_us(uint32_t us)
+static inline void hapi_wait_us(uint32_t us)
 {
-	CC23XX_HAPI->wait_us(us);
+	HAPI_TABLE->wait_us(us);
 }
 
-static inline uint32_t cc23xx_hapi_clz(uint32_t x)
+static inline uint32_t hapi_clz(uint32_t x)
 {
-	return CC23XX_HAPI->clz(x);
+	return HAPI_TABLE->clz(x);
 }
 
 END_DECLS

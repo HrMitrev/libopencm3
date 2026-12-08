@@ -32,7 +32,7 @@
 
 BEGIN_DECLS
 
-void cc23xx_setup_trim_device(void);
+void setup_trim_device(void);
 
 END_DECLS
 

@@ -1,3 +1,13 @@
+/** @defgroup flash_file FLASH peripheral API
+ *
+ * @ingroup peripheral_apis
+ *
+ * @brief <b>libopencm3 TI CC23xx Internal Flash</b>
+ *
+ * @version 1.0.0
+ *
+ * LGPL License Terms @ref lgpl_license
+ */
 /*
  * This file is part of the libopencm3 project.
  *
@@ -15,61 +25,92 @@
  * along with this library.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/**@{*/
+
 #include <libopencm3/cc23xx/flash.h>
 #include <libopencm3/cc23xx/hapi.h>
 #include <libopencm3/cc23xx/vims.h>
 
+/** @brief Return the main flash sector size in bytes. */
 uint32_t flash_get_sector_size(void)
 {
-	return CC23XX_FLASH_SECTOR_SIZE;
+	return FLASH_SECTOR_SIZE;
 }
 
+/** @brief Return the total main flash bank size in bytes. */
 uint32_t flash_get_size(void)
 {
 	return FLASH_MAIN_SIZE;
 }
 
+/** @brief Check whether the flash state machine has completed its command. */
 bool flash_fsm_is_ready(void)
 {
 	return (FLASH_STATCMD & FLASH_STATCMD_CMDDONE) != 0U;
 }
 
+/** @brief Check whether the last completed flash FSM command passed. */
 bool flash_fsm_passed(void)
 {
 	return (FLASH_STATCMD & FLASH_STATCMD_CMDPASS) != 0U;
 }
 
+/** @brief Erase a single main or CCFG flash sector via ROM HAPI.
+ *
+ * Caller must mask interrupts that execute from flash while erasing.
+ *
+ * @param[in] sector_addr Base address of the sector to erase.
+ * @returns ROM FAPI status code (@ref FLASH_FAPI_STATUS_SUCCESS on success).
+ */
 uint32_t flash_erase_sector(uint32_t sector_addr)
 {
-	uint32_t cchctrl = VIMS_CCHCTRL;
+	uint32_t reg32 = VIMS_CCHCTRL;
 	VIMS_CCHCTRL = 0U;
 
-	uint32_t status = cc23xx_hapi_flash_sector_erase(CC23XX_FLASH_API_KEY,
-							 sector_addr);
+	uint32_t status = hapi_flash_sector_erase(HAPI_FLASH_API_KEY,
+						  sector_addr);
 
-	VIMS_CCHCTRL = cchctrl;
+	VIMS_CCHCTRL = reg32;
 	return status;
 }
 
+/** @brief Erase all unprotected sectors in the main flash bank via ROM HAPI.
+ *
+ * Caller must mask interrupts that execute from flash while erasing.
+ *
+ * @returns ROM FAPI status code (@ref FLASH_FAPI_STATUS_SUCCESS on success).
+ */
 uint32_t flash_erase_bank(void)
 {
-	uint32_t cchctrl = VIMS_CCHCTRL;
+	uint32_t reg32 = VIMS_CCHCTRL;
 	VIMS_CCHCTRL = 0U;
 
-	uint32_t status = cc23xx_hapi_flash_bank_erase(CC23XX_FLASH_API_KEY);
+	uint32_t status = hapi_flash_bank_erase(HAPI_FLASH_API_KEY);
 
-	VIMS_CCHCTRL = cchctrl;
+	VIMS_CCHCTRL = reg32;
 	return status;
 }
 
-uint32_t flash_program(const uint8_t *data, uint32_t addr, uint32_t count)
+/** @brief Program a block of bytes into flash via ROM HAPI.
+ *
+ * Caller must mask interrupts that execute from flash and ensure @p data
+ * does not reside in flash.
+ *
+ * @param[in] addr Destination address in flash.
+ * @param[in] data Pointer to source data buffer in SRAM.
+ * @param[in] len Number of bytes to program.
+ * @returns ROM FAPI status code (@ref FLASH_FAPI_STATUS_SUCCESS on success).
+ */
+uint32_t flash_program(uint32_t addr, const uint8_t *data, uint32_t len)
 {
-	uint32_t cchctrl = VIMS_CCHCTRL;
+	uint32_t reg32 = VIMS_CCHCTRL;
 	VIMS_CCHCTRL = 0U;
 
-	uint32_t status = cc23xx_hapi_flash_program(CC23XX_FLASH_API_KEY,
-						    data, addr, count);
+	uint32_t status = hapi_flash_program(HAPI_FLASH_API_KEY, data, addr,
+					     len);
 
-	VIMS_CCHCTRL = cchctrl;
+	VIMS_CCHCTRL = reg32;
 	return status;
 }
+
+/**@}*/
