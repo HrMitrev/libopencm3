@@ -93,6 +93,9 @@
 #elif defined(PAC55XX)
 #       include <libopencm3/pac55xx/nvic.h>
 
+#elif defined(CC23XX)
+#	include <libopencm3/cc23xx/nvic.h>
+
 #else
 #	warning"no interrupts defined for chipset; NVIC_IRQ_COUNT = 0"
 

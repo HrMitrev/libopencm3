@@ -89,6 +89,9 @@
 #elif defined(SWM050)
 #       include "../swm050/vector_nvic.c"
 
+#elif defined(CC23XX)
+#	include "../cc23xx/vector_nvic.c"
+
 #else
 #	warning "no interrupts defined for chipset;"\
 	"not allocating space in the vector table"

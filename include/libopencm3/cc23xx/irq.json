@@ -1,0 +1,26 @@
+{
+    "irqs": [
+        "cpuirq0",
+        "cpuirq1",
+        "cpuirq2",
+        "cpuirq3",
+        "cpuirq4",
+        "gpio_comb",
+        "lrfd_irq0",
+        "lrfd_irq1",
+        "dma_done_comb",
+        "aes_comb",
+        "spi0_comb",
+        "uart0_comb",
+        "i2c0_irq",
+        "lgpt0_comb",
+        "lgpt1_comb",
+        "adc_comb",
+        "cpuirq16",
+        "lgpt2_comb",
+        "lgpt3_comb"
+    ],
+    "partname_humanreadable": "TI CC23xx series",
+    "partname_doxygen": "CC23XX",
+    "includeguard": "LIBOPENCM3_CC23XX_NVIC_H"
+}
