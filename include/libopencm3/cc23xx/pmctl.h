@@ -107,6 +107,9 @@ void pmctl_reset_system(void);
 uint32_t pmctl_get_boot_status(void);
 void pmctl_set_vddr_regulator(uint32_t regulator);
 uint32_t pmctl_get_vddr_regulator(void);
+void pmctl_enable_lfloss_reset(void);
+void pmctl_enable_thermal_shutdown(void);
+void pmctl_enter_standby(void);
 
 END_DECLS
 

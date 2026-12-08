@@ -53,6 +53,27 @@
 /** Legacy ATE FT trimState (layout revision < 4) */
 #define FCFG_TRIM_STATE_LEGACY		MMIO8(FCFG_BASE + 0x3AFU)
 
+/* --- FCFG ADC calibration trim words ------------------------------------- */
+
+/** ADC offset trims (four signed 8-bit values) */
+#define FCFG_ADC_OFFSET			MMIO32(FCFG_BASE + 0x384U)
+#define FCFG_ADC_OFFSET_VDDS_SHIFT	0U
+#define FCFG_ADC_OFFSET_EXTREF_SHIFT	8U
+#define FCFG_ADC_OFFSET_INTREF2P5V_SHIFT 16U
+#define FCFG_ADC_OFFSET_INTREF1P4V_SHIFT 24U
+#define FCFG_ADC_OFFSET_MASK		0xFFU
+
+/** ADC gain word 0 (VDDS and EXTREF, Q15 unsigned 16-bit) */
+#define FCFG_ADC_GAIN0			MMIO32(FCFG_BASE + 0x388U)
+#define FCFG_ADC_GAIN0_VDDS_SHIFT	0U
+#define FCFG_ADC_GAIN0_EXTREF_SHIFT	16U
+
+/** ADC gain word 1 (INTREF 2.5V and 1.4V, Q15 unsigned 16-bit) */
+#define FCFG_ADC_GAIN1			MMIO32(FCFG_BASE + 0x38CU)
+#define FCFG_ADC_GAIN1_INTREF2P5V_SHIFT	0U
+#define FCFG_ADC_GAIN1_INTREF1P4V_SHIFT	16U
+#define FCFG_ADC_GAIN_MASK		0xFFFFU
+
 /**@}*/
 
 #endif /* LIBOPENCM3_CC23XX_FCFG_H */

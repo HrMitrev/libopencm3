@@ -27,7 +27,10 @@
 
 /**@{*/
 
+#include <stddef.h>
+
 #include <libopencm3/cm3/cortex.h>
+#include <libopencm3/cc23xx/hapi.h>
 #include <libopencm3/cc23xx/pmctl.h>
 
 /** @brief Read the raw reset status register (PMCTL_RSTSTA). */
@@ -67,6 +70,42 @@ void pmctl_set_vddr_regulator(uint32_t regulator)
 uint32_t pmctl_get_vddr_regulator(void)
 {
 	return PMCTL_VDDRCTL & PMCTL_VDDRCTL_SELECT;
+}
+
+/** @brief Arm the LF clock-loss reset detector during standby. */
+void pmctl_enable_lfloss_reset(void)
+{
+	PMCTL_RSTCTL |= PMCTL_RSTCTL_LFLOSS;
+}
+
+/** @brief Enable the hardware thermal shutdown reset comparator. */
+void pmctl_enable_thermal_shutdown(void)
+{
+	PMCTL_RSTCTL |= PMCTL_RSTCTL_TSDEN;
+}
+
+/** @brief Enter standby via ROM HapiEnterStandby(), switching safely to MSP.
+ *
+ * HapiEnterStandby() saves CPU state on MSP and restores it on wakeup on MSP.
+ * Stashes CONTROL in static memory across the MSP switch so callers running
+ * on PSP (e.g. RTOS idle tasks) do not spill across stack pointers.
+ */
+void __attribute__((noinline)) pmctl_enter_standby(void)
+{
+	static volatile uint32_t control_pre_standby;
+	uint32_t reg32;
+
+	__asm__ volatile ("mrs %0, control" : "=r" (reg32));
+	control_pre_standby = reg32;
+
+	__asm__ volatile ("msr control, %0" : : "r" (0U) : "memory");
+	__asm__ volatile ("isb" : : : "memory");
+
+	hapi_enter_standby(NULL);
+
+	reg32 = control_pre_standby;
+	__asm__ volatile ("msr control, %0" : : "r" (reg32) : "memory");
+	__asm__ volatile ("isb" : : : "memory");
 }
 
 /**@}*/

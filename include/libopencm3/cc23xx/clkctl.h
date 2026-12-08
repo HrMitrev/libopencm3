@@ -78,6 +78,7 @@ BEGIN_DECLS
 void clkctl_periph_clock_enable(enum clkctl_periph periph);
 void clkctl_periph_clock_disable(enum clkctl_periph periph);
 bool clkctl_periph_clock_is_enabled(enum clkctl_periph periph);
+void clkctl_set_flash_ldo_off_in_idle(bool enable);
 
 END_DECLS
 

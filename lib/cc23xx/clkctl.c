@@ -57,4 +57,14 @@ bool clkctl_periph_clock_is_enabled(enum clkctl_periph periph)
 	return (CLKCTL_CLKCFG0 & (uint32_t)periph) != 0U;
 }
 
+/** @brief Configure whether the flash LDO powers down during CPU IDLE (WFI).
+ *
+ * @param[in] enable True to allow flash LDO power-down in IDLE, false to keep
+ *            it powered on.
+ */
+void clkctl_set_flash_ldo_off_in_idle(bool enable)
+{
+	CLKCTL_IDLECFG = enable ? CLKCTL_IDLECFG_MODE : 0U;
+}
+
 /**@}*/
