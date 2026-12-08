@@ -36,22 +36,22 @@
 /* --- FCFG byte offsets (within 1 KiB sector at 0x4E000000) --------------- */
 
 /** 64-bit unique device UUID */
-#define FCFG_DEVICE_INFO_UUID_ADDR      (FCFG_BASE + 0x050U)
+#define FCFG_DEVICE_INFO_UUID_ADDR	(FCFG_BASE + 0x050U)
 /** 48-bit factory-programmed BLE public address */
-#define FCFG_DEVICE_INFO_BLE_ADDR       (FCFG_BASE + 0x058U)
+#define FCFG_DEVICE_INFO_BLE_ADDR	(FCFG_BASE + 0x058U)
 /** 64-bit factory-programmed IEEE MAC address */
-#define FCFG_DEVICE_INFO_MAC_ADDR       (FCFG_BASE + 0x060U)
+#define FCFG_DEVICE_INFO_MAC_ADDR	(FCFG_BASE + 0x060U)
 /** 128-bit die identifier */
-#define FCFG_DEVICE_INFO_DIE_ID_ADDR    (FCFG_BASE + 0x068U)
+#define FCFG_DEVICE_INFO_DIE_ID_ADDR	(FCFG_BASE + 0x068U)
 /** 32-bit PARTID register */
-#define FCFG_DEVICE_INFO_PART_ID        MMIO32(FCFG_BASE + 0x07CU)
+#define FCFG_DEVICE_INFO_PART_ID	MMIO32(FCFG_BASE + 0x07CU)
 
 /** Extended app trims ATE FT trimState (layout revision >= 4) */
-#define FCFG_TRIM_STATE_REV4            MMIO8(FCFG_BASE + 0x32FU)
+#define FCFG_TRIM_STATE_REV4		MMIO8(FCFG_BASE + 0x32FU)
 /** Application trims layout revision byte */
-#define FCFG_APP_TRIMS_REVISION         MMIO8(FCFG_BASE + 0x330U)
+#define FCFG_APP_TRIMS_REVISION		MMIO8(FCFG_BASE + 0x330U)
 /** Legacy ATE FT trimState (layout revision < 4) */
-#define FCFG_TRIM_STATE_LEGACY          MMIO8(FCFG_BASE + 0x3AFU)
+#define FCFG_TRIM_STATE_LEGACY		MMIO8(FCFG_BASE + 0x3AFU)
 
 /**@}*/
 

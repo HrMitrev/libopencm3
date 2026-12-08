@@ -35,18 +35,18 @@
 /**@{*/
 
 /** Address of the HAPI function pointer table in CC23xx ROM */
-#define HAPI_TABLE_ADDR                 (ROM_BASE + 0x004CU)
+#define HAPI_TABLE_ADDR			(ROM_BASE + 0x004CU)
 
 /** Magic key required by ROM HAPI flash erase/program entry points */
-#define HAPI_FLASH_API_KEY              (0xB7E3A08FU)
+#define HAPI_FLASH_API_KEY		(0xB7E3A08FU)
 
 /** ROM HAPI SHA-256 hash type and status codes */
-#define HAPI_SHA2_HASH_TYPE_256         0U
-#define HAPI_SHA2_STATUS_SUCCESS        ((int_fast16_t)0)
-#define HAPI_SHA2_STATUS_ERROR          ((int_fast16_t)-100)
-#define HAPI_SHA2_STATUS_UNSUPPORTED    ((int_fast16_t)-102)
-#define HAPI_SHA2_STATUS_LEN_TOO_BIG    ((int_fast16_t)-103)
-#define HAPI_SHA2_STATUS_NULL_INPUT     ((int_fast16_t)-104)
+#define HAPI_SHA2_HASH_TYPE_256		0U
+#define HAPI_SHA2_STATUS_SUCCESS	((int32_t)0)
+#define HAPI_SHA2_STATUS_ERROR		((int32_t)-100)
+#define HAPI_SHA2_STATUS_UNSUPPORTED	((int32_t)-102)
+#define HAPI_SHA2_STATUS_LEN_TOO_BIG	((int32_t)-103)
+#define HAPI_SHA2_STATUS_NULL_INPUT	((int32_t)-104)
 
 /** ROM SHA-256 working state (binary layout mandated by CC23xx ROM) */
 struct hapi_sha256_ctx {
@@ -83,18 +83,18 @@ struct hapi_table {
 	/*  9: Drop bootloader privileges and jump to CCFG pAppVtor */
 	void (*enter_application)(void);
 	/* 10: One-shot SHA-256 hash */
-	int_fast16_t (*sha256_hash_data)(struct hapi_sha256_ctx *ctx,
-					 uint32_t hash_type, const void *data,
-					 size_t len, uint32_t digest[8]);
+	int32_t (*sha256_hash_data)(struct hapi_sha256_ctx *ctx,
+				    uint32_t hash_type, const void *data,
+				    size_t len, uint32_t digest[8]);
 	/* 11: Initialize multi-part SHA-256 state */
-	int_fast16_t (*sha256_start)(struct hapi_sha256_ctx *ctx,
-				     uint32_t hash_type);
+	int32_t (*sha256_start)(struct hapi_sha256_ctx *ctx,
+				uint32_t hash_type);
 	/* 12: Feed data into multi-part SHA-256 */
-	int_fast16_t (*sha256_add_data)(struct hapi_sha256_ctx *ctx,
-					const void *data, size_t len);
+	int32_t (*sha256_add_data)(struct hapi_sha256_ctx *ctx,
+				   const void *data, size_t len);
 	/* 13: Finalize multi-part SHA-256 into 32-bit-aligned digest */
-	int_fast16_t (*sha256_finalize)(struct hapi_sha256_ctx *ctx,
-					uint32_t digest[8]);
+	int32_t (*sha256_finalize)(struct hapi_sha256_ctx *ctx,
+				   uint32_t digest[8]);
 	/* 14: Perform a full device reset (does not return) */
 	void (*reset_device)(void);
 	/* 15: Process single SHA-256 message block */
@@ -109,9 +109,7 @@ struct hapi_table {
 	uint32_t (*clz)(uint32_t x);
 };
 
-/* NOLINTBEGIN(performance-no-int-to-ptr,clang-diagnostic-int-to-pointer-cast) */
-#define HAPI_TABLE ((const struct hapi_table *)(uintptr_t)HAPI_TABLE_ADDR)
-/* NOLINTEND(performance-no-int-to-ptr,clang-diagnostic-int-to-pointer-cast) */
+#define HAPI_TABLE			((const struct hapi_table *)(uintptr_t)HAPI_TABLE_ADDR)
 
 BEGIN_DECLS
 
@@ -157,27 +155,27 @@ static inline void hapi_enter_application(void)
 	HAPI_TABLE->enter_application();
 }
 
-static inline int_fast16_t hapi_sha256_hash_data(struct hapi_sha256_ctx *ctx,
-						 const void *data, size_t len,
-						 uint32_t digest[8])
+static inline int32_t hapi_sha256_hash_data(struct hapi_sha256_ctx *ctx,
+					    const void *data, size_t len,
+					    uint32_t digest[8])
 {
 	return HAPI_TABLE->sha256_hash_data(ctx, HAPI_SHA2_HASH_TYPE_256, data,
 					    len, digest);
 }
 
-static inline int_fast16_t hapi_sha256_start(struct hapi_sha256_ctx *ctx)
+static inline int32_t hapi_sha256_start(struct hapi_sha256_ctx *ctx)
 {
 	return HAPI_TABLE->sha256_start(ctx, HAPI_SHA2_HASH_TYPE_256);
 }
 
-static inline int_fast16_t hapi_sha256_add_data(struct hapi_sha256_ctx *ctx,
-						const void *data, size_t len)
+static inline int32_t hapi_sha256_add_data(struct hapi_sha256_ctx *ctx,
+					   const void *data, size_t len)
 {
 	return HAPI_TABLE->sha256_add_data(ctx, data, len);
 }
 
-static inline int_fast16_t hapi_sha256_finalize(struct hapi_sha256_ctx *ctx,
-						uint32_t digest[8])
+static inline int32_t hapi_sha256_finalize(struct hapi_sha256_ctx *ctx,
+					   uint32_t digest[8])
 {
 	return HAPI_TABLE->sha256_finalize(ctx, digest);
 }

@@ -36,46 +36,48 @@
 
 /* --- CLKCTL registers ---------------------------------------------------- */
 
-#define CLKCTL_DESC                     MMIO32(CLKCTL_BASE + 0x000U)
-#define CLKCTL_DESCEX0                  MMIO32(CLKCTL_BASE + 0x004U)
-#define CLKCTL_DESCEX1                  MMIO32(CLKCTL_BASE + 0x008U)
-#define CLKCTL_CLKCFG0                  MMIO32(CLKCTL_BASE + 0x00CU)
-#define CLKCTL_CLKCFG1                  MMIO32(CLKCTL_BASE + 0x010U)
-#define CLKCTL_CLKENSET0                MMIO32(CLKCTL_BASE + 0x014U)
-#define CLKCTL_CLKENSET1                MMIO32(CLKCTL_BASE + 0x018U)
-#define CLKCTL_CLKENCLR0                MMIO32(CLKCTL_BASE + 0x020U)
-#define CLKCTL_CLKENCLR1                MMIO32(CLKCTL_BASE + 0x024U)
-#define CLKCTL_STBYPTR                  MMIO32(CLKCTL_BASE + 0x03CU)
-#define CLKCTL_IDLECFG                  MMIO32(CLKCTL_BASE + 0x048U)
-
-/* --- Peripheral clock enable bit masks (CLKCFG0 / CLKENSET0 / CLKENCLR0) - */
-
-/** @defgroup clkctl_periph CLKCTL Peripheral Clock Bits
- * @{*/
-#define CLKCTL_GPIO                     BIT0
-#define CLKCTL_LRFD                     BIT1
-#define CLKCTL_UART0                    BIT2
-#define CLKCTL_I2C0                     BIT6
-#define CLKCTL_SPI0                     BIT10
-#define CLKCTL_ADC0                     BIT14
-#define CLKCTL_LAES                     BIT16
-#define CLKCTL_DMA                      BIT17
-#define CLKCTL_LGPT0                    BIT27
-#define CLKCTL_LGPT1                    BIT28
-#define CLKCTL_LGPT2                    BIT29
-#define CLKCTL_LGPT3                    BIT30
-/**@}*/
+#define CLKCTL_DESC			MMIO32(CLKCTL_BASE + 0x000U)
+#define CLKCTL_DESCEX0			MMIO32(CLKCTL_BASE + 0x004U)
+#define CLKCTL_DESCEX1			MMIO32(CLKCTL_BASE + 0x008U)
+#define CLKCTL_CLKCFG0			MMIO32(CLKCTL_BASE + 0x00CU)
+#define CLKCTL_CLKCFG1			MMIO32(CLKCTL_BASE + 0x010U)
+#define CLKCTL_CLKENSET0		MMIO32(CLKCTL_BASE + 0x014U)
+#define CLKCTL_CLKENSET1		MMIO32(CLKCTL_BASE + 0x018U)
+#define CLKCTL_CLKENCLR0		MMIO32(CLKCTL_BASE + 0x020U)
+#define CLKCTL_CLKENCLR1		MMIO32(CLKCTL_BASE + 0x024U)
+#define CLKCTL_STBYPTR			MMIO32(CLKCTL_BASE + 0x03CU)
+#define CLKCTL_IDLECFG			MMIO32(CLKCTL_BASE + 0x048U)
 
 /* --- CLKCTL_IDLECFG values ----------------------------------------------- */
 
 /** Flash LDO off in SLEEP/IDLE mode (0 = LDO on, 1 = LDO off) */
-#define CLKCTL_IDLECFG_MODE             BIT0
+#define CLKCTL_IDLECFG_MODE		BIT0
+
+/* --- Peripheral clock identifiers ---------------------------------------- */
+
+/** @defgroup clkctl_periph CLKCTL Peripheral Clock Identifiers
+ * @{*/
+enum clkctl_periph {
+	CLKCTL_GPIO	= BIT0,
+	CLKCTL_LRFD	= BIT1,
+	CLKCTL_UART0	= BIT2,
+	CLKCTL_I2C0	= BIT6,
+	CLKCTL_SPI0	= BIT10,
+	CLKCTL_ADC0	= BIT14,
+	CLKCTL_LAES	= BIT16,
+	CLKCTL_DMA	= BIT17,
+	CLKCTL_LGPT0	= BIT27,
+	CLKCTL_LGPT1	= BIT28,
+	CLKCTL_LGPT2	= BIT29,
+	CLKCTL_LGPT3	= BIT30,
+};
+/**@}*/
 
 BEGIN_DECLS
 
-void clkctl_periph_clock_enable(uint32_t periph);
-void clkctl_periph_clock_disable(uint32_t periph);
-bool clkctl_periph_clock_is_enabled(uint32_t periph);
+void clkctl_periph_clock_enable(enum clkctl_periph periph);
+void clkctl_periph_clock_disable(enum clkctl_periph periph);
+bool clkctl_periph_clock_is_enabled(enum clkctl_periph periph);
 
 END_DECLS
 

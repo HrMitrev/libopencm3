@@ -35,75 +35,75 @@
 
 /* --- PMCTL registers ----------------------------------------------------- */
 
-#define PMCTL_DESC                      MMIO32(PMCTL_BASE + 0x000U)
-#define PMCTL_DESCEX                    MMIO32(PMCTL_BASE + 0x004U)
-#define PMCTL_SHTDWN                    MMIO32(PMCTL_BASE + 0x008U)
-#define PMCTL_SLPCTL                    MMIO32(PMCTL_BASE + 0x00CU)
-#define PMCTL_WUSTA                     MMIO32(PMCTL_BASE + 0x010U)
-#define PMCTL_VDDRCTL                   MMIO32(PMCTL_BASE + 0x014U)
-#define PMCTL_SYSFSET                   MMIO32(PMCTL_BASE + 0x020U)
-#define PMCTL_SYSFCLR                   MMIO32(PMCTL_BASE + 0x024U)
-#define PMCTL_SYSFSTA                   MMIO32(PMCTL_BASE + 0x028U)
-#define PMCTL_RSTCTL                    MMIO32(PMCTL_BASE + 0x02CU)
-#define PMCTL_RSTSTA                    MMIO32(PMCTL_BASE + 0x030U)
-#define PMCTL_BOOTSTA                   MMIO32(PMCTL_BASE + 0x034U)
-#define PMCTL_AONRSTA1                  MMIO32(PMCTL_BASE + 0x03CU)
-#define PMCTL_AONRSET1                  MMIO32(PMCTL_BASE + 0x040U)
-#define PMCTL_AONRCLR1                  MMIO32(PMCTL_BASE + 0x044U)
+#define PMCTL_DESC			MMIO32(PMCTL_BASE + 0x000U)
+#define PMCTL_DESCEX			MMIO32(PMCTL_BASE + 0x004U)
+#define PMCTL_SHTDWN			MMIO32(PMCTL_BASE + 0x008U)
+#define PMCTL_SLPCTL			MMIO32(PMCTL_BASE + 0x00CU)
+#define PMCTL_WUSTA			MMIO32(PMCTL_BASE + 0x010U)
+#define PMCTL_VDDRCTL			MMIO32(PMCTL_BASE + 0x014U)
+#define PMCTL_SYSFSET			MMIO32(PMCTL_BASE + 0x020U)
+#define PMCTL_SYSFCLR			MMIO32(PMCTL_BASE + 0x024U)
+#define PMCTL_SYSFSTA			MMIO32(PMCTL_BASE + 0x028U)
+#define PMCTL_RSTCTL			MMIO32(PMCTL_BASE + 0x02CU)
+#define PMCTL_RSTSTA			MMIO32(PMCTL_BASE + 0x030U)
+#define PMCTL_BOOTSTA			MMIO32(PMCTL_BASE + 0x034U)
+#define PMCTL_AONRSTA1			MMIO32(PMCTL_BASE + 0x03CU)
+#define PMCTL_AONRSET1			MMIO32(PMCTL_BASE + 0x040U)
+#define PMCTL_AONRCLR1			MMIO32(PMCTL_BASE + 0x044U)
 
 /* --- PMCTL_VDDRCTL values ------------------------------------------------ */
 
-#define PMCTL_VDDRCTL_STBY              BIT1
-#define PMCTL_VDDRCTL_SELECT            BIT0
-#define PMCTL_VDDRCTL_SELECT_GLDO       0x00000000U
-#define PMCTL_VDDRCTL_SELECT_DCDC       BIT0
+#define PMCTL_VDDRCTL_STBY		BIT1
+#define PMCTL_VDDRCTL_SELECT		BIT0
+#define PMCTL_VDDRCTL_SELECT_GLDO	0x00000000U
+#define PMCTL_VDDRCTL_SELECT_DCDC	BIT0
 
 /* --- PMCTL_RSTCTL values ------------------------------------------------- */
 
-#define PMCTL_RSTCTL_LFLOSS             BIT2
-#define PMCTL_RSTCTL_TSDEN              BIT1
-#define PMCTL_RSTCTL_SYSRST             BIT0
+#define PMCTL_RSTCTL_LFLOSS		BIT2
+#define PMCTL_RSTCTL_TSDEN		BIT1
+#define PMCTL_RSTCTL_SYSRST		BIT0
 
 /* --- PMCTL_RSTSTA values ------------------------------------------------- */
 
-#define PMCTL_RSTSTA_SDDET              BIT17
-#define PMCTL_RSTSTA_IOWUSD             BIT16
-#define PMCTL_RSTSTA_SYSSRC_SHIFT       4U
-#define PMCTL_RSTSTA_SYSSRC_MASK        0x0FU
-#define PMCTL_RSTSTA_SYSSRC_LFLOSSEV    0x00U
-#define PMCTL_RSTSTA_SYSSRC_CPURSTEV    0x01U
-#define PMCTL_RSTSTA_SYSSRC_LOCKUPEV    0x02U
-#define PMCTL_RSTSTA_SYSSRC_WDTEV       0x03U
-#define PMCTL_RSTSTA_SYSSRC_SYSRSTEV    0x04U
-#define PMCTL_RSTSTA_SYSSRC_SWDRSTEV    0x05U
-#define PMCTL_RSTSTA_SYSSRC_AFSMEV      0x06U
-#define PMCTL_RSTSTA_SYSSRC_AERREV      0x0EU
-#define PMCTL_RSTSTA_SYSSRC_DERREV      0x0FU
-#define PMCTL_RSTSTA_TSDEV              BIT3
-#define PMCTL_RSTSTA_RESETSRC_SHIFT     0U
-#define PMCTL_RSTSTA_RESETSRC_MASK      0x07U
-#define PMCTL_RSTSTA_RESETSRC_PWRON     0x00U
-#define PMCTL_RSTSTA_RESETSRC_PINRESET  0x01U
-#define PMCTL_RSTSTA_RESETSRC_VDDSLOSS  0x02U
-#define PMCTL_RSTSTA_RESETSRC_VDDRLOSS  0x04U
-#define PMCTL_RSTSTA_RESETSRC_SYSRESET  0x06U
+#define PMCTL_RSTSTA_SDDET		BIT17
+#define PMCTL_RSTSTA_IOWUSD		BIT16
+#define PMCTL_RSTSTA_SYSSRC_SHIFT	4U
+#define PMCTL_RSTSTA_SYSSRC_MASK	0x0FU
+#define PMCTL_RSTSTA_SYSSRC_LFLOSSEV	0x00U
+#define PMCTL_RSTSTA_SYSSRC_CPURSTEV	0x01U
+#define PMCTL_RSTSTA_SYSSRC_LOCKUPEV	0x02U
+#define PMCTL_RSTSTA_SYSSRC_WDTEV	0x03U
+#define PMCTL_RSTSTA_SYSSRC_SYSRSTEV	0x04U
+#define PMCTL_RSTSTA_SYSSRC_SWDRSTEV	0x05U
+#define PMCTL_RSTSTA_SYSSRC_AFSMEV	0x06U
+#define PMCTL_RSTSTA_SYSSRC_AERREV	0x0EU
+#define PMCTL_RSTSTA_SYSSRC_DERREV	0x0FU
+#define PMCTL_RSTSTA_TSDEV		BIT3
+#define PMCTL_RSTSTA_RESETSRC_SHIFT	0U
+#define PMCTL_RSTSTA_RESETSRC_MASK	0x07U
+#define PMCTL_RSTSTA_RESETSRC_PWRON	0x00U
+#define PMCTL_RSTSTA_RESETSRC_PINRESET	0x01U
+#define PMCTL_RSTSTA_RESETSRC_VDDSLOSS	0x02U
+#define PMCTL_RSTSTA_RESETSRC_VDDRLOSS	0x04U
+#define PMCTL_RSTSTA_RESETSRC_SYSRESET	0x06U
 
 /* --- PMCTL_BOOTSTA values ------------------------------------------------ */
 
-#define PMCTL_BOOTSTA_FLAG_SHIFT        0U
-#define PMCTL_BOOTSTA_FLAG_MASK         0xFFU
-#define PMCTL_BOOTSTA_MODE_BLDR         0x80U
-#define PMCTL_BOOTSTA_MODE_APP          0xC0U
+#define PMCTL_BOOTSTA_FLAG_SHIFT	0U
+#define PMCTL_BOOTSTA_FLAG_MASK		0xFFU
+#define PMCTL_BOOTSTA_MODE_BLDR		0x80U
+#define PMCTL_BOOTSTA_MODE_APP		0xC0U
 
 /* --- PMCTL_AONR* values -------------------------------------------------- */
 
-#define PMCTL_AONR1_FLAG_SHIFT          0U
-#define PMCTL_AONR1_FLAG_MASK           0x0003FFFFU
+#define PMCTL_AONR1_FLAG_SHIFT		0U
+#define PMCTL_AONR1_FLAG_MASK		0x0003FFFFU
 
 BEGIN_DECLS
 
 uint32_t pmctl_get_reset_reason(void);
-void pmctl_reset_system(void) __attribute__((noreturn));
+void pmctl_reset_system(void);
 uint32_t pmctl_get_boot_status(void);
 void pmctl_set_vddr_regulator(uint32_t regulator);
 uint32_t pmctl_get_vddr_regulator(void);

@@ -29,32 +29,32 @@
 
 #include <libopencm3/cc23xx/clkctl.h>
 
-/** @brief Enable peripheral clock(s) in CLKCTL.
+/** @brief Enable a peripheral clock in CLKCTL.
  *
- * @param[in] periph Bitmask of @ref clkctl_periph clocks to enable.
+ * @param[in] periph Peripheral identifier (@ref clkctl_periph).
  */
-void clkctl_periph_clock_enable(uint32_t periph)
+void clkctl_periph_clock_enable(enum clkctl_periph periph)
 {
-	CLKCTL_CLKENSET0 = periph;
+	CLKCTL_CLKENSET0 = (uint32_t)periph;
 }
 
-/** @brief Disable peripheral clock(s) in CLKCTL.
+/** @brief Disable a peripheral clock in CLKCTL.
  *
- * @param[in] periph Bitmask of @ref clkctl_periph clocks to disable.
+ * @param[in] periph Peripheral identifier (@ref clkctl_periph).
  */
-void clkctl_periph_clock_disable(uint32_t periph)
+void clkctl_periph_clock_disable(enum clkctl_periph periph)
 {
-	CLKCTL_CLKENCLR0 = periph;
+	CLKCTL_CLKENCLR0 = (uint32_t)periph;
 }
 
-/** @brief Check whether peripheral clock(s) are enabled in CLKCTL.
+/** @brief Check whether a peripheral clock is enabled in CLKCTL.
  *
- * @param[in] periph Bitmask of @ref clkctl_periph clocks to test.
- * @returns True if all bits in @p periph are currently enabled.
+ * @param[in] periph Peripheral identifier (@ref clkctl_periph).
+ * @returns True if the clock is currently enabled.
  */
-bool clkctl_periph_clock_is_enabled(uint32_t periph)
+bool clkctl_periph_clock_is_enabled(enum clkctl_periph periph)
 {
-	return (CLKCTL_CLKCFG0 & periph) == periph;
+	return (CLKCTL_CLKCFG0 & (uint32_t)periph) != 0U;
 }
 
 /**@}*/
