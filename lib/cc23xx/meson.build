@@ -39,7 +39,9 @@ libcc23xx_sources = files(
 	'gpio.c',
 	'ioc.c',
 	'pmctl.c',
+	'rtc.c',
 	'setup.c',
+	'systim.c',
 )
 
 libcc23xx_compile_args = [
