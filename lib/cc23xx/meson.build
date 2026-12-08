@@ -33,7 +33,11 @@ cc23xx_cm3 = declare_dependency(
 
 libcc23xx_sources = files(
 	'ckmd.c',
+	'clkctl.c',
+	'evtsvt.c',
 	'flash.c',
+	'gpio.c',
+	'ioc.c',
 	'pmctl.c',
 	'setup.c',
 )

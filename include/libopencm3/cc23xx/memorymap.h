@@ -38,8 +38,8 @@
 #define ROM_BASE                        (0x0F000000U)
 #define ROM_SIZE                        (0x00003000U)
 
-#define SRAM_BASE                       (0x20000000U)
-#define SRAM_SIZE                       (0x00009000U)
+#define SRAM_MAIN_BASE                  (0x20000000U)
+#define SRAM_MAIN_SIZE                  (0x00009000U)
 
 #define PERIPH_BASE                     (0x40000000U)
 
