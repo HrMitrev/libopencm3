@@ -38,6 +38,7 @@
 void ioc_set_config(uint32_t pin, uint32_t config, uint32_t portcfg)
 {
 	uint32_t reg32 = config & ~(IOC_PORTCFG_MASK << IOC_PORTCFG_SHIFT);
+
 	reg32 |= (portcfg & IOC_PORTCFG_MASK) << IOC_PORTCFG_SHIFT;
 	IOC_IOC(pin) = reg32;
 }
@@ -60,6 +61,7 @@ uint32_t ioc_get_config(uint32_t pin)
 void ioc_set_mux(uint32_t pin, uint32_t portcfg)
 {
 	uint32_t reg32 = IOC_IOC(pin);
+
 	reg32 &= ~(IOC_PORTCFG_MASK << IOC_PORTCFG_SHIFT);
 	reg32 |= (portcfg & IOC_PORTCFG_MASK) << IOC_PORTCFG_SHIFT;
 	IOC_IOC(pin) = reg32;

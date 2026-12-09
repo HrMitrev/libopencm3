@@ -46,15 +46,15 @@ extern char ccfg_dbg_crc_off_check[
 /** @brief Apply CC23xx early silicon trim and HFXT ramp errata workarounds. */
 void setup_trim_device(void)
 {
-	uint8_t trim_state;
+	uint8_t reg8;
 
 	if (FCFG_APP_TRIMS_REVISION >= 4U) {
-		trim_state = FCFG_TRIM_STATE_REV4;
+		reg8 = FCFG_TRIM_STATE_REV4;
 	} else {
-		trim_state = FCFG_TRIM_STATE_LEGACY;
+		reg8 = FCFG_TRIM_STATE_LEGACY;
 	}
 
-	if (trim_state > 0xFCU) {
+	if (reg8 > 0xFCU) {
 		/* Override HFXT trims on state D and earlier silicon */
 		CKMD_HFXTINIT = (0x23U << CKMD_HFXTINIT_Q1CAP_SHIFT) |
 				(0x23U << CKMD_HFXTINIT_Q2CAP_SHIFT) |

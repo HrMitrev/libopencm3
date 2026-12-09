@@ -33,6 +33,7 @@ cc23xx_cm3 = declare_dependency(
 
 libcc23xx_sources = files(
 	'adc.c',
+	'aes.c',
 	'ckmd.c',
 	'clkctl.c',
 	'evtsvt.c',
@@ -40,11 +41,15 @@ libcc23xx_sources = files(
 	'flash.c',
 	'gpio.c',
 	'ioc.c',
+	'lrfd.c',
 	'pmctl.c',
 	'pmud.c',
 	'rtc.c',
 	'setup.c',
 	'systim.c',
+	'rf_patches/lrfd_mce_binary_ble5_cc23x0r5.c',
+	'rf_patches/lrfd_pbe_binary_ble5_cc23x0r5.c',
+	'rf_patches/lrfd_rfe_binary_ble5_cc23x0r5.c',
 )
 
 libcc23xx_compile_args = [

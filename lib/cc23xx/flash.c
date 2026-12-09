@@ -65,11 +65,10 @@ bool flash_fsm_passed(void)
 uint32_t flash_erase_sector(uint32_t sector_addr)
 {
 	uint32_t reg32 = VIMS_CCHCTRL;
+	uint32_t status;
+
 	VIMS_CCHCTRL = 0U;
-
-	uint32_t status = hapi_flash_sector_erase(HAPI_FLASH_API_KEY,
-						  sector_addr);
-
+	status = hapi_flash_sector_erase(HAPI_FLASH_API_KEY, sector_addr);
 	VIMS_CCHCTRL = reg32;
 	return status;
 }
@@ -83,10 +82,10 @@ uint32_t flash_erase_sector(uint32_t sector_addr)
 uint32_t flash_erase_bank(void)
 {
 	uint32_t reg32 = VIMS_CCHCTRL;
+	uint32_t status;
+
 	VIMS_CCHCTRL = 0U;
-
-	uint32_t status = hapi_flash_bank_erase(HAPI_FLASH_API_KEY);
-
+	status = hapi_flash_bank_erase(HAPI_FLASH_API_KEY);
 	VIMS_CCHCTRL = reg32;
 	return status;
 }
@@ -104,11 +103,10 @@ uint32_t flash_erase_bank(void)
 uint32_t flash_program(uint32_t addr, const uint8_t *data, uint32_t len)
 {
 	uint32_t reg32 = VIMS_CCHCTRL;
+	uint32_t status;
+
 	VIMS_CCHCTRL = 0U;
-
-	uint32_t status = hapi_flash_program(HAPI_FLASH_API_KEY, data, addr,
-					     len);
-
+	status = hapi_flash_program(HAPI_FLASH_API_KEY, data, addr, len);
 	VIMS_CCHCTRL = reg32;
 	return status;
 }

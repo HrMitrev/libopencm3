@@ -1,6 +1,6 @@
 /** @defgroup evtull_defines EVTULL Defines
  *
- * @brief <b>TI CC23xx Ultra-Low-Leakage Event Fabric (EVTULL) Registers and API</b>
+ * @brief <b>TI CC23xx Ultra-Low-Leakage Event Fabric (EVTULL) API</b>
  *
  * @ingroup CC23xx_defines
  *

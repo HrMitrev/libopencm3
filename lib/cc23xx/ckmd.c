@@ -57,7 +57,7 @@ uint32_t ckmd_wdt_get_counter(void)
  *
  * Caller must unlock the watchdog via @ref ckmd_wdt_unlock() first.
  *
- * @param[in] ticks Countdown value in LFCLK ticks (writing 0 resets immediately).
+ * @param[in] ticks Countdown value in LFCLK ticks (0 resets immediately).
  */
 void ckmd_wdt_set_counter(uint32_t ticks)
 {
@@ -206,7 +206,10 @@ void ckmd_stop_cont_hfxt_amp_meas(void)
 	CKMD_AMPADCCTL &= ~CKMD_AMPADCCTL_SWOVR;
 }
 
-/** @brief Read the latest HFXT peak amplitude (2 * PEAKRAW - BIAS, min 0). */
+/** @brief Read the latest HFXT peak amplitude (2 * PEAKRAW - BIAS, min 0).
+ *
+ * @returns Peak amplitude measurement in ADC counts (clamped at 0).
+ */
 uint32_t ckmd_get_hfxt_amp_meas(void)
 {
 	uint32_t reg32 = CKMD_AMPADCSTAT;

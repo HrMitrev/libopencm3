@@ -1,6 +1,6 @@
 /** @defgroup pmud_defines PMUD Defines
  *
- * @brief <b>TI CC23xx Power Management Unit Digital (PMUD / BATMON) Registers and API</b>
+ * @brief <b>TI CC23xx Power Management Unit Digital (PMUD / BATMON) API</b>
  *
  * @ingroup CC23xx_defines
  *

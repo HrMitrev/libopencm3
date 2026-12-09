@@ -77,7 +77,7 @@ void systim_set_compare(uint32_t ch, uint32_t value)
 	SYSTIM_CHCC(ch) = value;
 }
 
-/** @brief Read the capture/compare value without side effects (shadow register).
+/** @brief Read the shadow capture/compare value without side effects.
  *
  * @param[in] ch Channel index (0..4).
  * @returns Current SYSTIM_CHCCSR(ch) value.
@@ -87,7 +87,7 @@ uint32_t systim_get_compare(uint32_t ch)
 	return SYSTIM_CHCCSR(ch);
 }
 
-/** @brief Read SYSTIM_CHCC(ch), clearing any pending event on an unarmed channel.
+/** @brief Read SYSTIM_CHCC(ch), clearing pending events if unarmed.
  *
  * @param[in] ch Channel index (0..4).
  * @returns SYSTIM_CHCC(ch) value.
@@ -97,7 +97,7 @@ uint32_t systim_read_cc_clear_event(uint32_t ch)
 	return SYSTIM_CHCC(ch);
 }
 
-/** @brief Arm a SYSTIM channel using its existing capture/compare register value.
+/** @brief Arm a SYSTIM channel using its existing capture/compare value.
  *
  * @param[in] ch Channel index (0..4).
  */

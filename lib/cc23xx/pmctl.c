@@ -33,6 +33,12 @@
 #include <libopencm3/cc23xx/hapi.h>
 #include <libopencm3/cc23xx/pmctl.h>
 
+#ifdef __GNUC__
+#define PMCTL_NOINLINE			__attribute__((noinline))
+#else
+#define PMCTL_NOINLINE
+#endif
+
 /** @brief Read the raw reset status register (PMCTL_RSTSTA). */
 uint32_t pmctl_get_reset_reason(void)
 {
@@ -63,6 +69,7 @@ uint32_t pmctl_get_boot_status(void)
 void pmctl_set_vddr_regulator(uint32_t regulator)
 {
 	uint32_t reg32 = PMCTL_VDDRCTL & ~PMCTL_VDDRCTL_SELECT;
+
 	PMCTL_VDDRCTL = reg32 | (regulator & PMCTL_VDDRCTL_SELECT);
 }
 
@@ -90,7 +97,7 @@ void pmctl_enable_thermal_shutdown(void)
  * Stashes CONTROL in static memory across the MSP switch so callers running
  * on PSP (e.g. RTOS idle tasks) do not spill across stack pointers.
  */
-void __attribute__((noinline)) pmctl_enter_standby(void)
+PMCTL_NOINLINE void pmctl_enter_standby(void)
 {
 	static volatile uint32_t control_pre_standby;
 	uint32_t reg32;

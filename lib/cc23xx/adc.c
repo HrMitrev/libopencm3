@@ -153,7 +153,8 @@ void adc_set_trigger_source(enum adc_trig_src src)
 
 /** @brief Configure ADC power-down policy between conversions.
  *
- * @param[in] manual True to stay powered on manually, false for auto power-down.
+ * @param[in] manual True to stay powered on manually, false for auto
+ *                    power-down.
  */
 void adc_set_power_down_manual(bool manual)
 {
@@ -258,7 +259,7 @@ void adc_clear_interrupts(uint32_t mask)
 	ADC_ICLR0 = mask;
 }
 
-/** @brief Apply errata ADC_09 workaround to increase comparator settling time. */
+/** @brief Apply errata ADC_09 workaround for comparator settling time. */
 void adc_increase_comparator_settling_time(void)
 {
 	ADC_DEBUG1 |= ADC_DEBUG1_MAX_COMP_SETTLE;

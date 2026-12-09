@@ -39,7 +39,8 @@
 #define EVTSVT_DESCEX			MMIO32(EVTSVT_BASE + 0x004U)
 #define EVTSVT_DTB			MMIO32(EVTSVT_BASE + 0x064U)
 #define EVTSVT_SUB(sub)			MMIO32(EVTSVT_BASE + (sub))
-#define EVTSVT_DMACH(ch)		MMIO32(EVTSVT_BASE + 0xC00U + ((ch) * 4U))
+#define EVTSVT_DMACH(ch)		MMIO32(EVTSVT_BASE + 0xC00U + \
+					       ((ch) * 4U))
 
 /* --- Subscriber register offsets ----------------------------------------- */
 

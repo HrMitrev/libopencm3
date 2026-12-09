@@ -54,15 +54,18 @@
 #define SYSTIM_TIME250N			MMIO32(SYSTIM_BASE + 0x100U)
 #define SYSTIM_TIME1U			MMIO32(SYSTIM_BASE + 0x104U)
 #define SYSTIM_OUT			MMIO32(SYSTIM_BASE + 0x108U)
-#define SYSTIM_CHCFG(ch)		MMIO32(SYSTIM_BASE + 0x10CU + ((ch) * 4U))
-#define SYSTIM_CHCC(ch)			MMIO32(SYSTIM_BASE + 0x120U + ((ch) * 4U))
+#define SYSTIM_CHCFG(ch)		MMIO32(SYSTIM_BASE + 0x10CU + \
+					       ((ch) * 4U))
+#define SYSTIM_CHCC(ch)			MMIO32(SYSTIM_BASE + 0x120U + \
+					       ((ch) * 4U))
 #define SYSTIM_TIMEBIT			MMIO32(SYSTIM_BASE + 0x134U)
 #define SYSTIM_STATUS			MMIO32(SYSTIM_BASE + 0x140U)
 #define SYSTIM_ARMSET			MMIO32(SYSTIM_BASE + 0x144U)
 #define SYSTIM_ARMCLR			MMIO32(SYSTIM_BASE + 0x148U)
-#define SYSTIM_CHCCSR(ch)		MMIO32(SYSTIM_BASE + 0x14CU + ((ch) * 4U))
+#define SYSTIM_CHCCSR(ch)		MMIO32(SYSTIM_BASE + 0x14CU + \
+					       ((ch) * 4U))
 
-/* --- SYSTIM interrupt bits (IMASK / RIS / MIS / ISET / ICLR / IMSET / IMCLR) */
+/* --- SYSTIM interrupt bits (IMASK/RIS/MIS/ISET/ICLR/IMSET/IMCLR) --------- */
 
 #define SYSTIM_INT_EV0			BIT0
 #define SYSTIM_INT_EV1			BIT1
