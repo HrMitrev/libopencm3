@@ -36,6 +36,7 @@ libcc23xx_sources = files(
 	'aes.c',
 	'ckmd.c',
 	'clkctl.c',
+	'dbgss.c',
 	'evtsvt.c',
 	'evtull.c',
 	'flash.c',
