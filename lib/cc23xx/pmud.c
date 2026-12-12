@@ -78,15 +78,13 @@ void pmud_enable(void)
 /** @brief Wait until the first PMUD temperature measurement is ready. */
 void pmud_wait_temp_ready(void)
 {
-	while ((PMUD_TEMPUPD & PMUD_TEMPUPD_STA) == 0U) {
-	}
+	while ((PMUD_TEMPUPD & PMUD_TEMPUPD_STA) == 0U);
 }
 
 /** @brief Wait until the first PMUD battery voltage measurement is ready. */
 void pmud_wait_bat_ready(void)
 {
-	while ((PMUD_BATUPD & PMUD_BATUPD_STA) == 0U) {
-	}
+	while ((PMUD_BATUPD & PMUD_BATUPD_STA) == 0U);
 }
 
 /** @brief Read the compensated on-die temperature in degrees Celsius.

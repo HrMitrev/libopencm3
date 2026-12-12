@@ -205,8 +205,7 @@ bool adc_is_busy(void)
  */
 uint32_t adc_read_result(uint32_t index)
 {
-	while ((ADC_STA & ADC_STA_BUSY) != 0U) {
-	}
+	while ((ADC_STA & ADC_STA_BUSY) != 0U);
 	return ADC_MEMRES(index);
 }
 

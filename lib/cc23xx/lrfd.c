@@ -106,8 +106,7 @@ static void lrfd_apply_clk_state(void)
 {
 	if (lrfd_clk_mask != 0U) {
 		CLKCTL_CLKENSET0 = CLKCTL_LRFD;
-		while ((CLKCTL_CLKCFG0 & CLKCTL_LRFD) == 0U) {
-		}
+		while ((CLKCTL_CLKCFG0 & CLKCTL_LRFD) == 0U);
 		LRFDDBELL_CLKCTL = lrfd_clk_mask & ~LRFDDBELL_CLKCTL_BRIDGE;
 	} else if ((CLKCTL_CLKCFG0 & CLKCTL_LRFD) != 0U) {
 		LRFDDBELL_CLKCTL = 0U;
@@ -231,8 +230,7 @@ void lrfd_enable_tops(void)
 /** @brief Poll until PBE writes non-zero boot handshake to MSGBOX. */
 void lrfd_wait_topsm_ready(void)
 {
-	while (PBE_RAM_MSGBOX == 0U) {
-	}
+	while (PBE_RAM_MSGBOX == 0U);
 }
 
 /** @brief Power down and disable PBE, MCE (MDM), and RFE TOPsm cores. */
@@ -934,8 +932,7 @@ void lrfd_program_frequency(const struct lrfd_sw_config *sw_cfg,
 			    LRFDRFE32_PRE1_PRE0_PLLDIV_MASK)) <<
 			  LRFDRFE32_PLLM_SHIFT;
 
-	while ((LRFDRFE_DIVSTA & LRFDRFE_DIVSTA_BUSY) != 0U) {
-	}
+	while ((LRFDRFE_DIVSTA & LRFDRFE_DIVSTA_BUSY) != 0U);
 	inv_synth = LRFDRFE32_QUOTIENT;
 
 	RFE_RAM_RXIF = (uint16_t)find_foff(sw_cfg->rx_freq_offset, inv_synth);
@@ -1067,14 +1064,14 @@ void lrfd_tx_fifo_write(const uint32_t *words, uint32_t num_words)
 /** @brief Return byte address in unwrapped TX FIFO relative to current TXFWP.
  *
  * @param[in] offset Signed byte offset from current TXFWP.
- * @returns Volatile byte pointer into @ref LRFD_TXF_UNWRAPPED_BASE.
+ * @returns Byte address inside @ref LRFD_TXF_UNWRAPPED_BASE (access via MMIO8).
  */
-volatile uint8_t *lrfd_tx_fifo_wr_addr(int32_t offset)
+uint32_t lrfd_tx_fifo_wr_addr(int32_t offset)
 {
 	uint32_t start = (LRFDPBE_FCFG1 & LRFDPBE_FCFG_STRT_MASK) << 2U;
 	int32_t idx = (int32_t)LRFDPBE_TXFWP + offset;
 
-	return &MMIO8(LRFD_TXF_UNWRAPPED_BASE + start + (uint32_t)idx);
+	return LRFD_TXF_UNWRAPPED_BASE + start + (uint32_t)idx;
 }
 
 /** @brief Advance TXFRP without advancing TXFSRP (for peripheral retransmit).
@@ -1232,8 +1229,7 @@ bool lrfd_capture_adc_noise(uint32_t *out_words, uint32_t num_words,
 	if (lrfd_enable_synth_refsys()) {
 		t0 = systim_get_time_250ns();
 		while ((uint32_t)(systim_get_time_250ns() - t0) <
-		       LRFD_REFSYS_SETTLE_TICKS) {
-		}
+		       LRFD_REFSYS_SETTLE_TICKS);
 	}
 
 	/* Precomputed 2440 MHz synth parameters */
@@ -1247,8 +1243,7 @@ bool lrfd_capture_adc_noise(uint32_t *out_words, uint32_t num_words,
 	LRFDRFE_MSGBOX = 0U;
 	LRFDRFE_INIT = LRFDRFE_INIT_TOPSM;
 	LRFDRFE_ENABLE = LRFDRFE_ENABLE_TOPSM;
-	while (LRFDRFE_MSGBOX != LRFDRFE_MSGBOX_BOOT_DONE) {
-	}
+	while (LRFDRFE_MSGBOX != LRFDRFE_MSGBOX_BOOT_DONE);
 
 	LRFDRFE_MSGBOX = 0U;
 	LRFDDBELL_ICLR0 = LRFD_IRQ_RFEDONE;
@@ -1261,15 +1256,13 @@ bool lrfd_capture_adc_noise(uint32_t *out_words, uint32_t num_words,
 	LRFDS2R_STOP = LRFD_S2R_PBERAM_START + num_words - 1U;
 
 	/* Wait for PLL calibration done */
-	while ((LRFDDBELL_RIS0 & LRFD_IRQ_RFEDONE) == 0U) {
-	}
+	while ((LRFDDBELL_RIS0 & LRFD_IRQ_RFEDONE) == 0U);
 	LRFDDBELL_ICLR0 = LRFD_IRQ_RFEDONE;
 
 	/* Start RX, mute LNA and mixer LO dividers for pure internal noise */
 	LRFDRFE_MSGBOX = 0U;
 	LRFDPBE_RFEAPI = LRFDPBE_RFEAPI_RX;
-	while ((LRFDMDM_RFECMDIN & LRFDMDM_RFECMDIN_RX_ACTIVE) == 0U) {
-	}
+	while ((LRFDMDM_RFECMDIN & LRFDMDM_RFECMDIN_RX_ACTIVE) == 0U);
 	LRFDRFE_LNA &= ~LRFDRFE_LNA_EN;
 	LRFDRFE_DIVCTL &= ~(LRFDRFE_DIVCTL_RXPH90DIV |
 			    LRFDRFE_DIVCTL_RXPH0DIV);
@@ -1281,20 +1274,16 @@ bool lrfd_capture_adc_noise(uint32_t *out_words, uint32_t num_words,
 
 	/* Wait for S2R completion (~num_words / 3 ticks + final poll) */
 	t0 = systim_get_time_250ns();
-	while ((uint32_t)(systim_get_time_250ns() - t0) < (num_words / 3U)) {
-	}
-	while ((LRFDS2R_STAT & LRFDS2R_STAT_RUNNING) != 0U) {
-	}
+	while ((uint32_t)(systim_get_time_250ns() - t0) < (num_words / 3U));
+	while ((LRFDS2R_STAT & LRFDS2R_STAT_RUNNING) != 0U);
 
 	/* Power down RFE, S2R, MDM, and synth refsys */
 	LRFDRFE_MSGBOX = 0U;
 	LRFDPBE_RFEAPI = LRFDPBE_RFEAPI_STOP;
-	while (LRFDPBE_RFEMSGBOX == 0U) {
-	}
+	while (LRFDPBE_RFEMSGBOX == 0U);
 	LRFDRFE_MSGBOX = 0U;
 	LRFDPBE_RFEAPI = LRFDPBE_RFEAPI_PWRDOWN;
-	while (LRFDPBE_RFEMSGBOX == 0U) {
-	}
+	while (LRFDPBE_RFEMSGBOX == 0U);
 
 	LRFDS2R_CFG = 0U;
 	LRFDMDM_INIT = LRFDMDM_INIT_ALL;

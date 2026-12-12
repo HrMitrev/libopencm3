@@ -35,13 +35,15 @@
 #include <libopencm3/cc23xx/setup.h>
 
 /* Verify CCFG struct matches hardware 2 KiB sector and CRC offsets */
-extern char ccfg_size_check[(sizeof(struct ccfg) == CCFG_SIZE) ? 1 : -1];
-extern char ccfg_boot_crc_off_check[
-	(offsetof(struct ccfg, boot_cfg.crc32) == 0x00CU) ? 1 : -1];
-extern char ccfg_main_crc_off_check[
-	(offsetof(struct ccfg, crc32) == 0x74CU) ? 1 : -1];
-extern char ccfg_dbg_crc_off_check[
-	(offsetof(struct ccfg, debug_cfg.crc32) == 0x7FCU) ? 1 : -1];
+struct ccfg_layout_check {
+	char size_ok[(sizeof(struct ccfg) == CCFG_SIZE) ? 1 : -1];
+	char boot_crc_off_ok[
+		(offsetof(struct ccfg, boot_cfg.crc32) == 0x00CU) ? 1 : -1];
+	char main_crc_off_ok[
+		(offsetof(struct ccfg, crc32) == 0x74CU) ? 1 : -1];
+	char dbg_crc_off_ok[
+		(offsetof(struct ccfg, debug_cfg.crc32) == 0x7FCU) ? 1 : -1];
+};
 
 /** @brief Apply CC23xx early silicon trim and HFXT ramp errata workarounds. */
 void setup_trim_device(void)

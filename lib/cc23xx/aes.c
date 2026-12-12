@@ -87,8 +87,7 @@ void aes_clear_buf(void)
 /** @brief Busy-wait until the AES engine reports idle state. */
 void aes_wait_idle(void)
 {
-	while ((AES_STA & AES_STA_STATE) != 0U) {
-	}
+	while ((AES_STA & AES_STA_STATE) != 0U);
 }
 
 /** @brief Load a 128-bit AES key into KEY0..KEY3.

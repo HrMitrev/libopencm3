@@ -50,8 +50,7 @@ void pmctl_reset_system(void)
 {
 	cm_disable_interrupts();
 	PMCTL_RSTCTL |= PMCTL_RSTCTL_SYSRST;
-	while (true) {
-	}
+	while (true);
 }
 
 /** @brief Read the ROM boot status flag byte (PMCTL_BOOTSTA). */
@@ -99,18 +98,18 @@ void pmctl_enable_thermal_shutdown(void)
  */
 PMCTL_NOINLINE void pmctl_enter_standby(void)
 {
-	static volatile uint32_t control_pre_standby;
+	static uint32_t control_pre_standby;
 	uint32_t reg32;
 
 	__asm__ volatile ("mrs %0, control" : "=r" (reg32));
-	control_pre_standby = reg32;
+	MMIO32((uintptr_t)&control_pre_standby) = reg32;
 
 	__asm__ volatile ("msr control, %0" : : "r" (0U) : "memory");
 	__asm__ volatile ("isb" : : : "memory");
 
 	hapi_enter_standby(NULL);
 
-	reg32 = control_pre_standby;
+	reg32 = MMIO32((uintptr_t)&control_pre_standby);
 	__asm__ volatile ("msr control, %0" : : "r" (reg32) : "memory");
 	__asm__ volatile ("isb" : : : "memory");
 }

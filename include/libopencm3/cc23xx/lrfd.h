@@ -117,13 +117,13 @@
 
 #define LRFDPBE_RXFWP			MMIO32(LRFDPBE_BASE + 0x1A8U)
 #define LRFDPBE_RXFRP			MMIO32(LRFDPBE_BASE + \
-					       LRFDPBE_RXFRP_OFFSET)
+					LRFDPBE_RXFRP_OFFSET)
 #define LRFDPBE_RXFSRP			MMIO32(LRFDPBE_BASE + \
-					       LRFDPBE_RXFSRP_OFFSET)
+					LRFDPBE_RXFSRP_OFFSET)
 #define LRFDPBE_TXFWP			MMIO32(LRFDPBE_BASE + \
-					       LRFDPBE_TXFWP_OFFSET)
+					LRFDPBE_TXFWP_OFFSET)
 #define LRFDPBE_TXFRP			MMIO32(LRFDPBE_BASE + \
-					       LRFDPBE_TXFRP_OFFSET)
+					LRFDPBE_TXFRP_OFFSET)
 #define LRFDPBE_TXFSRP			MMIO32(LRFDPBE_BASE + 0x1C4U)
 #define LRFDPBE_RXFWRITABLE		MMIO32(LRFDPBE_BASE + 0x1C8U)
 #define LRFDPBE_RXFREADABLE		MMIO32(LRFDPBE_BASE + 0x1CCU)
@@ -476,7 +476,7 @@ uint32_t lrfd_prepare_rx_fifo(void);
 uint32_t lrfd_tx_fifo_writable(void);
 uint32_t lrfd_rx_fifo_readable(void);
 void lrfd_tx_fifo_write(const uint32_t *words, uint32_t num_words);
-volatile uint8_t *lrfd_tx_fifo_wr_addr(int32_t offset);
+uint32_t lrfd_tx_fifo_wr_addr(int32_t offset);
 void lrfd_tx_fifo_skip(uint32_t num_words);
 void lrfd_tx_fifo_retry(void);
 uint32_t lrfd_rx_fifo_peek(int32_t offset);

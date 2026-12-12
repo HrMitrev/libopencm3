@@ -34,8 +34,7 @@
 void ckmd_wdt_unlock(void)
 {
 	CKMD_WDTLOCK = CKMD_WDTLOCK_UNLOCK_KEY;
-	while (CKMD_WDTLOCK == 1U) {
-	}
+	while (CKMD_WDTLOCK == 1U);
 }
 
 /** @brief Lock write access to the CKMD watchdog registers. */
@@ -165,8 +164,7 @@ void ckmd_start_hfxt(void)
 		CKMD_AMPADCCTL |= CKMD_AMPADCCTL_SARSTRT;
 		CKMD_AMPADCCTL &= ~CKMD_AMPADCCTL_SARSTRT;
 
-		while ((CKMD_RIS & CKMD_INT_ADCBIASUPD) == 0U) {
-		}
+		while ((CKMD_RIS & CKMD_INT_ADCBIASUPD) == 0U);
 
 		CKMD_AMPADCCTL &= ~(CKMD_AMPADCCTL_SWOVR |
 				    CKMD_AMPADCCTL_ADCEN);
@@ -241,8 +239,7 @@ void ckmd_force_hfxt_ramp1(uint32_t max_iref)
 		while ((CKMD_AMPSTAT &
 			(CKMD_AMPSTAT_STATE_MASK <<
 			 CKMD_AMPSTAT_STATE_SHIFT)) ==
-		       CKMD_AMPSTAT_STATE_RAMP0) {
-		}
+		       CKMD_AMPSTAT_STATE_RAMP0);
 		CKMD_AMPADCCTL &= ~CKMD_AMPADCCTL_SWOVR;
 	}
 }
