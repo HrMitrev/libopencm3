@@ -49,6 +49,7 @@ libcc23xx_sources = files(
 	'setup.c',
 	'systim.c',
 	'uart.c',
+	'udma.c',
 	'rf_patches/lrfd_mce_binary_ble5_cc23x0r5.c',
 	'rf_patches/lrfd_pbe_binary_ble5_cc23x0r5.c',
 	'rf_patches/lrfd_rfe_binary_ble5_cc23x0r5.c',
