@@ -48,6 +48,8 @@
 #define AES_DMA				MMIO32(AES_BASE + 0x020U)
 #define AES_DMACHA			MMIO32(AES_BASE + 0x024U)
 #define AES_DMACHB			MMIO32(AES_BASE + 0x028U)
+#define AES_DMACHA_ADDR			(AES_BASE + 0x024U)
+#define AES_DMACHB_ADDR			(AES_BASE + 0x028U)
 #define AES_AUTOCFG			MMIO32(AES_BASE + 0x02CU)
 
 #define AES_KEY(n)			MMIO32(AES_BASE + 0x050U + ((n) * 4U))
@@ -111,6 +113,46 @@
 
 #define AES_STA_BUFSTA			BIT1
 #define AES_STA_STATE			BIT0
+
+/* --- AES_DMA bits -------------------------------------------------------- */
+
+#define AES_DMA_DONEACT_SHIFT		16U
+#define AES_DMA_DONEACT_MASK		(0xFU << AES_DMA_DONEACT_SHIFT)
+#define AES_DMA_DONEACT_DIS		(0U << AES_DMA_DONEACT_SHIFT)
+#define AES_DMA_DONEACT_GATE_TRGAES_ON_CHA	BIT16
+#define AES_DMA_DONEACT_GATE_TRGAES_ON_CHA_DEL	BIT17
+#define AES_DMA_DONEACT_CLR_TXT_ON_CHA	BIT18
+#define AES_DMA_DONEACT_CLR_TXT_ON_CHB	BIT19
+
+#define AES_DMA_ADRCHB_SHIFT		12U
+#define AES_DMA_ADRCHB_MASK		(0x3U << AES_DMA_ADRCHB_SHIFT)
+#define AES_DMA_ADRCHB_TXT0		(0U << AES_DMA_ADRCHB_SHIFT)
+#define AES_DMA_ADRCHB_TXTX0		(1U << AES_DMA_ADRCHB_SHIFT)
+#define AES_DMA_ADRCHB_BUF0		(2U << AES_DMA_ADRCHB_SHIFT)
+#define AES_DMA_ADRCHB_TXTXBUF0		(3U << AES_DMA_ADRCHB_SHIFT)
+
+#define AES_DMA_TRGCHB_SHIFT		8U
+#define AES_DMA_TRGCHB_MASK		(0x7U << AES_DMA_TRGCHB_SHIFT)
+#define AES_DMA_TRGCHB_DIS		(0U << AES_DMA_TRGCHB_SHIFT)
+#define AES_DMA_TRGCHB_AESSTART		(1U << AES_DMA_TRGCHB_SHIFT)
+#define AES_DMA_TRGCHB_AESDONE		(2U << AES_DMA_TRGCHB_SHIFT)
+#define AES_DMA_TRGCHB_WRTXT3		(3U << AES_DMA_TRGCHB_SHIFT)
+#define AES_DMA_TRGCHB_RDTXT3		(4U << AES_DMA_TRGCHB_SHIFT)
+
+#define AES_DMA_ADRCHA_SHIFT		4U
+#define AES_DMA_ADRCHA_MASK		(0x3U << AES_DMA_ADRCHA_SHIFT)
+#define AES_DMA_ADRCHA_TXT0		(0U << AES_DMA_ADRCHA_SHIFT)
+#define AES_DMA_ADRCHA_TXTX0		(1U << AES_DMA_ADRCHA_SHIFT)
+#define AES_DMA_ADRCHA_BUF0		(2U << AES_DMA_ADRCHA_SHIFT)
+#define AES_DMA_ADRCHA_TXTXBUF0		(3U << AES_DMA_ADRCHA_SHIFT)
+
+#define AES_DMA_TRGCHA_SHIFT		0U
+#define AES_DMA_TRGCHA_MASK		(0x7U << AES_DMA_TRGCHA_SHIFT)
+#define AES_DMA_TRGCHA_DIS		(0U << AES_DMA_TRGCHA_SHIFT)
+#define AES_DMA_TRGCHA_AESSTART		(1U << AES_DMA_TRGCHA_SHIFT)
+#define AES_DMA_TRGCHA_AESDONE		(2U << AES_DMA_TRGCHA_SHIFT)
+#define AES_DMA_TRGCHA_WRTXT3		(3U << AES_DMA_TRGCHA_SHIFT)
+#define AES_DMA_TRGCHA_RDTXT3		(4U << AES_DMA_TRGCHA_SHIFT)
 
 /* --- AES_AUTOCFG bits ---------------------------------------------------- */
 
@@ -177,6 +219,15 @@ void aes_set_key(const uint8_t key[AES_KEY_SIZE]);
 void aes_set_iv(const uint8_t iv[AES_BLOCK_SIZE]);
 void aes_read_txt(uint8_t out[AES_BLOCK_SIZE]);
 void aes_trigger(enum aes_src src);
+void aes_set_autocfg(uint32_t autocfg);
+void aes_setup_dma(uint32_t dma_cfg);
+void aes_disable_dma(void);
+void aes_trigger_dma(uint32_t trg_mask);
+void aes_enable_irq(uint32_t irq_mask);
+void aes_disable_irq(uint32_t irq_mask);
+uint32_t aes_get_irq_status(void);
+uint32_t aes_get_raw_irq_status(void);
+void aes_clear_irq(uint32_t irq_mask);
 void aes_ecb_encrypt_block(const uint8_t in[AES_BLOCK_SIZE],
 			   uint8_t out[AES_BLOCK_SIZE]);
 void aes_cbcmac_update(const uint8_t *data, uint32_t num_blocks);

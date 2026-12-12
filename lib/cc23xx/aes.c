@@ -138,6 +138,79 @@ void aes_trigger(enum aes_src src)
 	AES_TRG = (uint32_t)src & AES_TRG_AESOP_MASK;
 }
 
+/** @brief Configure automatic AES triggering and counter behavior.
+ *
+ * @param[in] autocfg Bitwise OR of AES_AUTOCFG_* flags.
+ */
+void aes_set_autocfg(uint32_t autocfg)
+{
+	AES_AUTOCFG = autocfg;
+}
+
+/** @brief Configure LAES DMA channels A and B triggers, ports, and done actions.
+ *
+ * @param[in] dma_cfg Bitwise OR of AES_DMA_* flags.
+ */
+void aes_setup_dma(uint32_t dma_cfg)
+{
+	AES_DMA = dma_cfg;
+}
+
+/** @brief Disable LAES DMA triggers and done actions. */
+void aes_disable_dma(void)
+{
+	AES_DMA = AES_DMA_DONEACT_DIS | AES_DMA_TRGCHB_DIS |
+		  AES_DMA_TRGCHA_DIS;
+}
+
+/** @brief Manually trigger LAES DMA channel A and/or channel B requests.
+ *
+ * @param[in] trg_mask Bitwise OR of @ref AES_TRG_DMACHA and @ref AES_TRG_DMACHB.
+ */
+void aes_trigger_dma(uint32_t trg_mask)
+{
+	AES_TRG = trg_mask & (AES_TRG_DMACHA | AES_TRG_DMACHB);
+}
+
+/** @brief Enable one or more LAES interrupts.
+ *
+ * @param[in] irq_mask Bitwise OR of AES_INT_* flags.
+ */
+void aes_enable_irq(uint32_t irq_mask)
+{
+	AES_IMSET = irq_mask & AES_INT_ALL;
+}
+
+/** @brief Disable one or more LAES interrupts.
+ *
+ * @param[in] irq_mask Bitwise OR of AES_INT_* flags.
+ */
+void aes_disable_irq(uint32_t irq_mask)
+{
+	AES_IMCLR = irq_mask & AES_INT_ALL;
+}
+
+/** @brief Return the masked LAES interrupt status (AES_MIS). */
+uint32_t aes_get_irq_status(void)
+{
+	return AES_MIS;
+}
+
+/** @brief Return the raw LAES interrupt status (AES_RIS). */
+uint32_t aes_get_raw_irq_status(void)
+{
+	return AES_RIS;
+}
+
+/** @brief Clear one or more LAES interrupt flags.
+ *
+ * @param[in] irq_mask Bitwise OR of AES_INT_* flags.
+ */
+void aes_clear_irq(uint32_t irq_mask)
+{
+	AES_ICLR = irq_mask & AES_INT_ALL;
+}
+
 /** @brief Encrypt a single 16-byte block in ECB mode using the loaded key.
  *
  * Uses manual triggering (AUTOCFG cleared) so @p in and @p out may alias and
