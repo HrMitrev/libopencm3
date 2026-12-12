@@ -40,6 +40,7 @@ libcc23xx_sources = files(
 	'evtull.c',
 	'flash.c',
 	'gpio.c',
+	'i2c.c',
 	'ioc.c',
 	'lgpt.c',
 	'lrfd.c',
