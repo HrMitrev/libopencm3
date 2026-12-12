@@ -45,12 +45,16 @@ static void store_le32(uint8_t *p, uint32_t val)
 	p[3] = (uint8_t)((val >> 24U) & 0xFFU);
 }
 
+static void write_words(uint32_t reg_base, const uint8_t *src)
+{
+	for (uint32_t i = 0U; i < 4U; ++i) {
+		MMIO32(reg_base + (i * 4U)) = load_le32(&src[i * 4U]);
+	}
+}
+
 static void write_buf(const uint8_t in[AES_BLOCK_SIZE])
 {
-	AES_BUF0 = load_le32(&in[0]);
-	AES_BUF1 = load_le32(&in[4]);
-	AES_BUF2 = load_le32(&in[8]);
-	AES_BUF3 = load_le32(&in[12]);
+	write_words((uint32_t)(uintptr_t)&AES_BUF0, in);
 }
 
 /** @brief Abort any ongoing AES operation and clear TXT, BUF, DMA, AUTOCFG.
@@ -99,10 +103,7 @@ void aes_wait_idle(void)
  */
 void aes_set_key(const uint8_t key[AES_KEY_SIZE])
 {
-	AES_KEY0 = load_le32(&key[0]);
-	AES_KEY1 = load_le32(&key[4]);
-	AES_KEY2 = load_le32(&key[8]);
-	AES_KEY3 = load_le32(&key[12]);
+	write_words((uint32_t)(uintptr_t)&AES_KEY0, key);
 }
 
 /** @brief Load a 128-bit initial value into TXT0..TXT3.
@@ -111,10 +112,7 @@ void aes_set_key(const uint8_t key[AES_KEY_SIZE])
  */
 void aes_set_iv(const uint8_t iv[AES_BLOCK_SIZE])
 {
-	AES_TXT0 = load_le32(&iv[0]);
-	AES_TXT1 = load_le32(&iv[4]);
-	AES_TXT2 = load_le32(&iv[8]);
-	AES_TXT3 = load_le32(&iv[12]);
+	write_words((uint32_t)(uintptr_t)&AES_TXT0, iv);
 }
 
 /** @brief Read the 128-bit result from TXT0..TXT3.
@@ -123,10 +121,9 @@ void aes_set_iv(const uint8_t iv[AES_BLOCK_SIZE])
  */
 void aes_read_txt(uint8_t out[AES_BLOCK_SIZE])
 {
-	store_le32(&out[0], AES_TXT0);
-	store_le32(&out[4], AES_TXT1);
-	store_le32(&out[8], AES_TXT2);
-	store_le32(&out[12], AES_TXT3);
+	for (uint8_t txt_idx = 0U; txt_idx < 4U; ++txt_idx) {
+		store_le32(&out[txt_idx * 4U], AES_TXT(txt_idx));
+	}
 }
 
 /** @brief Manually trigger an AES-128 encryption operation.
