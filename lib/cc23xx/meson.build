@@ -48,6 +48,7 @@ libcc23xx_sources = files(
 	'pmud.c',
 	'rtc.c',
 	'setup.c',
+	'spi.c',
 	'systim.c',
 	'uart.c',
 	'udma.c',
