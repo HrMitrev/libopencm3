@@ -41,6 +41,7 @@ libcc23xx_sources = files(
 	'flash.c',
 	'gpio.c',
 	'ioc.c',
+	'lgpt.c',
 	'lrfd.c',
 	'pmctl.c',
 	'pmud.c',
