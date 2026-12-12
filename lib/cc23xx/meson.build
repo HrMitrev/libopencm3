@@ -43,6 +43,7 @@ libcc23xx_sources = files(
 	'i2c.c',
 	'ioc.c',
 	'lgpt.c',
+	'lpcmp.c',
 	'lrfd.c',
 	'pmctl.c',
 	'pmud.c',
