@@ -103,7 +103,7 @@
 BEGIN_DECLS
 
 uint32_t pmctl_get_reset_reason(void);
-void pmctl_reset_system(void);
+void pmctl_reset_system(void) __attribute__((noreturn));
 uint32_t pmctl_get_boot_status(void);
 void pmctl_set_vddr_regulator(uint32_t regulator);
 uint32_t pmctl_get_vddr_regulator(void);
