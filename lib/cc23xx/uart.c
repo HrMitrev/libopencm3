@@ -253,6 +253,8 @@ void uart_set_parity(uint32_t uart, enum uart_parity parity)
 	case UART_PARITY_STICK_0:
 		reg32 |= UART_LCRH_PEN | UART_LCRH_SPS | UART_LCRH_EPS;
 		break;
+	default:
+		break;
 	}
 
 	UART_LCRH(uart) = reg32;
@@ -304,6 +306,8 @@ void uart_set_flow_control(uint32_t uart, enum uart_flowctl flow)
 		break;
 	case UART_FLOWCTL_RTS_CTS:
 		reg32 |= UART_CTL_RTSEN | UART_CTL_CTSEN;
+		break;
+	default:
 		break;
 	}
 
