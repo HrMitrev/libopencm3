@@ -2,7 +2,7 @@
  *
  * @ingroup peripheral_apis
  *
- * @brief <b>libopencm3 TI CC23xx ULL Event Fabric (EVTULL)</b>
+ * @brief <b>libopencm3 TI CC23xx Ultra-Low-Leakage Event Fabric (EVTULL)</b>
  *
  * @version 1.0.0
  *
@@ -28,43 +28,89 @@
 /**@{*/
 
 #include <libopencm3/cc23xx/evtull.h>
-#include <libopencm3/cc23xx/rtc.h>
 
-/** @brief Write the full standby wakeup event mask register.
+/** @brief Select the AON publisher routed to the EVTULL NMI output (NMISEL).
  *
- * @param[in] mask Bitmask of @ref EVTULL_WKUPMASK_AON_PMU_COMB etc.
+ * @param[in] pub_id AON publisher ID (@ref evtull_publishers).
+ */
+void evtull_set_nmi_source(uint32_t pub_id)
+{
+	EVTULL_NMISEL = pub_id & EVTULL_PUBID_MASK;
+}
+
+/** @brief Read the AON publisher routed to the EVTULL NMI output (NMISEL).
+ *
+ * @returns Selected AON publisher ID (@ref evtull_publishers).
+ */
+uint32_t evtull_get_nmi_source(void)
+{
+	return EVTULL_NMISEL & EVTULL_PUBID_MASK;
+}
+
+/** @brief Select the AON publisher routed to RTC capture input (RTCCPTSEL).
+ *
+ * @param[in] pub_id AON publisher ID (@ref evtull_publishers).
+ */
+void evtull_set_rtc_capture_source(uint32_t pub_id)
+{
+	EVTULL_RTCCPTSEL = pub_id & EVTULL_PUBID_MASK;
+}
+
+/** @brief Read the AON publisher routed to RTC capture input (RTCCPTSEL).
+ *
+ * @returns Selected AON publisher ID (@ref evtull_publishers).
+ */
+uint32_t evtull_get_rtc_capture_source(void)
+{
+	return EVTULL_RTCCPTSEL & EVTULL_PUBID_MASK;
+}
+
+/** @brief Replace the standby wakeup event mask (EVTULL_WKUPMASK).
+ *
+ * @param[in] mask Bitmask of @ref evtull_wkupmask sources to enable.
  */
 void evtull_set_wakeup_mask(uint32_t mask)
 {
-	EVTULL_WKUPMASK = mask;
+	EVTULL_WKUPMASK = mask & EVTULL_WKUPMASK_ALL;
 }
 
-/** @brief Enable one or more standby wakeup sources in EVTULL.
+/** @brief Enable one or more standby wakeup sources in EVTULL_WKUPMASK.
  *
- * @param[in] mask Bitmask of wakeup sources to enable.
+ * @param[in] mask Bitmask of @ref evtull_wkupmask sources to enable.
  */
 void evtull_enable_wakeup(uint32_t mask)
 {
-	EVTULL_WKUPMASK |= mask;
+	EVTULL_WKUPMASK |= mask & EVTULL_WKUPMASK_ALL;
 }
 
-/** @brief Disable one or more standby wakeup sources in EVTULL.
+/** @brief Disable one or more standby wakeup sources in EVTULL_WKUPMASK.
  *
- * @param[in] mask Bitmask of wakeup sources to disable.
+ * @param[in] mask Bitmask of @ref evtull_wkupmask sources to disable.
  */
 void evtull_disable_wakeup(uint32_t mask)
 {
 	EVTULL_WKUPMASK &= ~mask;
 }
 
-/** @brief Synchronize pending writes to the ULL (AON) register domain.
+/** @brief Read the current standby wakeup event mask (EVTULL_WKUPMASK).
  *
- * Performs a read from the ULL domain (RTC_DESC) to ensure all prior writes
- * to ULL peripherals have propagated before subsequent SVT accesses.
+ * @returns Bitmask of enabled @ref evtull_wkupmask sources.
+ */
+uint32_t evtull_get_wakeup_mask(void)
+{
+	return EVTULL_WKUPMASK & EVTULL_WKUPMASK_ALL;
+}
+
+/** @brief Synchronize pending writes to the ULL (Always-On) register domain.
+ *
+ * The SVT and ULL bus domains are not strictly ordered against each other.
+ * Performing a read from the ULL domain guarantees that all preceding writes
+ * to ULL registers (such as RTC interrupt clears or EVTULL_WKUPMASK updates)
+ * have propagated to hardware before subsequent SVT or NVIC accesses execute.
  */
 void evtull_sync(void)
 {
-	(void)RTC_DESC;
+	(void)EVTULL_DESC;
 }
 
 /**@}*/
