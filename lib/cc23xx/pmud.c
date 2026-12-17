@@ -2,7 +2,8 @@
  *
  * @ingroup peripheral_apis
  *
- * @brief <b>libopencm3 TI CC23xx PMUD Temperature and Battery Monitor</b>
+ * @brief <b>libopencm3 TI CC23xx Power Management Unit Digital
+ * (PMUD / BATMON)</b>
  *
  * @version 1.0.0
  *
@@ -29,162 +30,360 @@
 
 #include <libopencm3/cc23xx/pmud.h>
 
-/* Fixed-point linear correction coefficients for CC23xx BATMON temperature:
- *   T_real(T)   = 1.04348435 * T - 6.71741627   (p1 * 2^20, p0 * 2^22)
- *   T_batmon(T) = 0.95832774 * T + 6.43748636   (p1 * 2^20, p0 * 2^22)
+/*
+ * BATMON temperature sensor linear correction coefficients from TI LPF3 SDK:
+ *   T_real   = 1.04348435  * T_batmon - 6.71741627
+ *   T_batmon = 0.958327741 * T_real   + 6.43748636
+ *
+ * With Q9.2 input (2 fractional bits), p1 is scaled by 2^20 and p0 by 2^22,
+ * producing a Q22 intermediate result rounded to integer degrees Celsius.
  */
-#define PMUD_TO_REAL_P1			1094172
-#define PMUD_TO_REAL_P0			(-28174886)
-#define PMUD_FROM_REAL_P1		1004879
-#define PMUD_FROM_REAL_P0		27000775
-#define PMUD_SCALE_HALF			(1 << 21)
-#define PMUD_SCALE_DIV			(1 << 22)
-#define PMUD_BATMON_TEMP_MAX		255
-#define PMUD_BATMON_TEMP_MIN		(-256)
+#define PMUD_TEMP_TO_REAL_P1		1094172
+#define PMUD_TEMP_TO_REAL_P0		(-28174886)
+#define PMUD_TEMP_FROM_REAL_P1		1004879
+#define PMUD_TEMP_FROM_REAL_P0		27000775
+#define PMUD_TEMP_SCALE_HALF		(1 << 21)
+#define PMUD_TEMP_SCALE_DIV		(1 << 22)
+#define PMUD_TEMP_HW_MIN		(-256)
+#define PMUD_TEMP_HW_MAX		255
+#define PMUD_TEMP_INPUT_MIN		(-300)
+#define PMUD_TEMP_INPUT_MAX		300
+#define PMUD_DCDC_TH_MIN		1U
+#define PMUD_DCDC_TH_MAX		100U
 
-static uint32_t pmud_temp_degrees_to_code(int16_t temp_c)
+static uint32_t pmud_mv_to_code(uint16_t mv)
 {
-	int32_t scaled = (4 * (int32_t)temp_c * PMUD_FROM_REAL_P1) +
-			 PMUD_FROM_REAL_P0;
-	int32_t batmon_temp;
+	uint32_t code = (((uint32_t)mv) << PMUD_BAT_INT_SHIFT) / 1000U;
 
-	if (scaled > 0) {
-		batmon_temp = (scaled + PMUD_SCALE_HALF) / PMUD_SCALE_DIV;
-	} else {
-		batmon_temp = (scaled - PMUD_SCALE_HALF) / PMUD_SCALE_DIV;
-	}
-
-	if (batmon_temp > PMUD_BATMON_TEMP_MAX) {
-		batmon_temp = PMUD_BATMON_TEMP_MAX;
-	} else if (batmon_temp < PMUD_BATMON_TEMP_MIN) {
-		batmon_temp = PMUD_BATMON_TEMP_MIN;
-	}
-
-	return ((uint32_t)batmon_temp & PMUD_TEMP_INT_MASK) <<
-	       PMUD_TEMP_INT_SHIFT;
+	return code & PMUD_BAT_MASK;
 }
 
-/** @brief Enable PMUD battery and temperature measurements.
+static uint32_t pmud_temperature_c_to_code(int16_t temp_c)
+{
+	int32_t clamped = (int32_t)temp_c;
+	int32_t batmon;
+
+	if (clamped < PMUD_TEMP_INPUT_MIN) {
+		clamped = PMUD_TEMP_INPUT_MIN;
+	} else if (clamped > PMUD_TEMP_INPUT_MAX) {
+		clamped = PMUD_TEMP_INPUT_MAX;
+	}
+
+	batmon = ((clamped * 4) * PMUD_TEMP_FROM_REAL_P1) +
+		 PMUD_TEMP_FROM_REAL_P0;
+	if (batmon > 0) {
+		batmon = (batmon + PMUD_TEMP_SCALE_HALF) / PMUD_TEMP_SCALE_DIV;
+	} else {
+		batmon = (batmon - PMUD_TEMP_SCALE_HALF) / PMUD_TEMP_SCALE_DIV;
+	}
+
+	if (batmon > PMUD_TEMP_HW_MAX) {
+		batmon = PMUD_TEMP_HW_MAX;
+	} else if (batmon < PMUD_TEMP_HW_MIN) {
+		batmon = PMUD_TEMP_HW_MIN;
+	}
+
+	return ((uint32_t)batmon << PMUD_TEMP_INT_SHIFT) & PMUD_TEMP_INT_MASK;
+}
+
+/** @brief Enable BATMON battery voltage and temperature measurements.
  *
- * Clears all event masks and enables measurement and calculation blocks with
- * hardware hysteresis disabled (avoiding the BATMON hysteresis accuracy bug).
+ * Enables @ref PMUD_CTL_CALC_EN and @ref PMUD_CTL_MEAS_EN while explicitly
+ * keeping @ref PMUD_CTL_HYST_EN disabled per TI CC23xx errata to preserve
+ * temperature measurement accuracy.
  */
 void pmud_enable(void)
 {
-	PMUD_EVENTMASK = 0U;
 	PMUD_CTL = PMUD_CTL_CALC_EN | PMUD_CTL_MEAS_EN;
 }
 
-/** @brief Wait until the first PMUD temperature measurement is ready. */
-void pmud_wait_temp_ready(void)
+/** @brief Disable BATMON battery voltage and temperature measurements. */
+void pmud_disable(void)
 {
-	while ((PMUD_TEMPUPD & PMUD_TEMPUPD_STA) == 0U);
+	PMUD_CTL = 0U;
 }
 
-/** @brief Wait until the first PMUD battery voltage measurement is ready. */
-void pmud_wait_bat_ready(void)
-{
-	while ((PMUD_BATUPD & PMUD_BATUPD_STA) == 0U);
-}
-
-/** @brief Read the compensated on-die temperature in degrees Celsius.
+/** @brief Configure the BATMON measurement cycle period.
  *
- * Reads the 9.2 two's-complement BATMON temperature register and applies the
- * CC23xx non-linearity correction.
+ * @param[in] period One of `PMUD_MEASCFG_PER_*`.
+ */
+void pmud_set_meas_period(uint32_t period)
+{
+	PMUD_MEASCFG = period & PMUD_MEASCFG_PER_MASK;
+}
+
+/** @brief Check whether a new battery voltage measurement is available.
+ *
+ * @returns True if @ref PMUD_BATUPD_STA is set.
+ */
+bool pmud_battery_is_updated(void)
+{
+	return (PMUD_BATUPD & PMUD_BATUPD_STA) != 0U;
+}
+
+/** @brief Wait until a battery voltage measurement is ready.
+ *
+ * Polls @ref PMUD_BATUPD until @ref PMUD_BATUPD_STA is set.
+ */
+void pmud_wait_battery_ready(void)
+{
+	while ((PMUD_BATUPD & PMUD_BATUPD_STA) == 0U) {
+		continue;
+	}
+}
+
+/** @brief Clear the battery voltage measurement update flag. */
+void pmud_clear_battery_updated(void)
+{
+	PMUD_BATUPD = PMUD_BATUPD_STA;
+}
+
+/** @brief Read the raw battery voltage measurement code.
+ *
+ * @returns Unsigned 3.8 fixed-point voltage code (bits [10:8] integer V,
+ *          bits [7:0] fractional 1/256 V).
+ */
+uint32_t pmud_get_battery_raw(void)
+{
+	return PMUD_BAT & PMUD_BAT_MASK;
+}
+
+/** @brief Read the last measured battery voltage in millivolts.
+ *
+ * Converts the 3.8 fixed-point @ref PMUD_BAT reading to millivolts, rounded to
+ * the nearest integer millivolt.
+ *
+ * @returns Battery voltage in millivolts.
+ */
+uint16_t pmud_get_battery_mv(void)
+{
+	uint32_t raw = PMUD_BAT & PMUD_BAT_MASK;
+	uint32_t mv = ((raw * 1000U) + (1U << (PMUD_BAT_INT_SHIFT - 1U))) >>
+		      PMUD_BAT_INT_SHIFT;
+
+	return (uint16_t)mv;
+}
+
+/** @brief Set the battery voltage upper limit threshold.
+ *
+ * @param[in] mv Upper voltage threshold in millivolts.
+ */
+void pmud_set_battery_upper_limit_mv(uint16_t mv)
+{
+	PMUD_BATTUL = pmud_mv_to_code(mv);
+}
+
+/** @brief Set the battery voltage lower limit threshold.
+ *
+ * @param[in] mv Lower voltage threshold in millivolts.
+ */
+void pmud_set_battery_lower_limit_mv(uint16_t mv)
+{
+	PMUD_BATTLL = pmud_mv_to_code(mv);
+}
+
+/** @brief Check whether a new temperature measurement is available.
+ *
+ * @returns True if @ref PMUD_TEMPUPD_STA is set.
+ */
+bool pmud_temperature_is_updated(void)
+{
+	return (PMUD_TEMPUPD & PMUD_TEMPUPD_STA) != 0U;
+}
+
+/** @brief Wait until a temperature measurement is ready.
+ *
+ * Polls @ref PMUD_TEMPUPD until @ref PMUD_TEMPUPD_STA is set.
+ */
+void pmud_wait_temperature_ready(void)
+{
+	while ((PMUD_TEMPUPD & PMUD_TEMPUPD_STA) == 0U) {
+		continue;
+	}
+}
+
+/** @brief Clear the temperature measurement update flag. */
+void pmud_clear_temperature_updated(void)
+{
+	PMUD_TEMPUPD = PMUD_TEMPUPD_STA;
+}
+
+/** @brief Read the raw sign-extended BATMON temperature in 0.25 degC units.
+ *
+ * Extracts the 11-bit signed two's complement fixed-point value (Q9.2) from
+ * @ref PMUD_TEMP without applying non-linearity compensation.
+ *
+ * @returns Raw temperature in quarter-degrees Celsius.
+ */
+int16_t pmud_get_temperature_raw_quarter_c(void)
+{
+	uint32_t code = (PMUD_TEMP & PMUD_TEMP_MASK) >> PMUD_TEMP_FRAC_SHIFT;
+
+	if ((code & 0x0400U) != 0U) {
+		code |= 0xFFFFF800U;
+	}
+
+	return (int16_t)(int32_t)code;
+}
+
+/** @brief Read the compensated die temperature in degrees Celsius.
+ *
+ * Reads @ref PMUD_TEMP and applies TI's linear calibration transfer function
+ * to compensate for BATMON sensor non-linearity, rounding to the nearest
+ * integer degree Celsius.
  *
  * @returns Temperature in degrees Celsius.
  */
 int16_t pmud_get_temperature_c(void)
 {
-	uint32_t reg32 = (PMUD_TEMP >> PMUD_TEMP_FULL_SHIFT) &
-			 PMUD_TEMP_FULL_MASK;
-	int32_t raw_q2;
-	int32_t scaled;
+	int32_t raw_q2 = (int32_t)pmud_get_temperature_raw_quarter_c();
+	int32_t real = (raw_q2 * PMUD_TEMP_TO_REAL_P1) + PMUD_TEMP_TO_REAL_P0;
 
-	if ((reg32 & PMUD_TEMP_SIGN_BIT) != 0U) {
-		reg32 |= ~PMUD_TEMP_FULL_MASK;
-	}
-	raw_q2 = (int32_t)reg32;
-
-	scaled = (raw_q2 * PMUD_TO_REAL_P1) + PMUD_TO_REAL_P0;
-	if (scaled > 0) {
-		scaled = (scaled + PMUD_SCALE_HALF) / PMUD_SCALE_DIV;
+	if (real > 0) {
+		real = (real + PMUD_TEMP_SCALE_HALF) / PMUD_TEMP_SCALE_DIV;
 	} else {
-		scaled = (scaled - PMUD_SCALE_HALF) / PMUD_SCALE_DIV;
+		real = (real - PMUD_TEMP_SCALE_HALF) / PMUD_TEMP_SCALE_DIV;
 	}
 
-	return (int16_t)scaled;
+	return (int16_t)real;
 }
 
-/** @brief Read the VDDS supply voltage in millivolts.
+/** @brief Set the temperature upper limit threshold in degrees Celsius.
  *
- * Converts the 3.8 fixed-point volts reading in PMUD_BAT to rounded millivolts.
+ * Applies the inverse BATMON calibration transfer function before writing
+ * @ref PMUD_TEMPUL.
  *
- * @returns Supply voltage in millivolts.
+ * @param[in] temp_c Upper temperature threshold in degrees Celsius.
  */
-uint16_t pmud_get_battery_mv(void)
+void pmud_set_temperature_upper_limit_c(int16_t temp_c)
 {
-	uint32_t reg32 = PMUD_BAT & PMUD_BAT_FULL_MASK;
-
-	reg32 *= 1000U;
-	reg32 = (reg32 + (1U << (PMUD_BAT_INT_SHIFT - 1U))) >>
-		PMUD_BAT_INT_SHIFT;
-
-	return (uint16_t)reg32;
+	PMUD_TEMPUL = pmud_temperature_c_to_code(temp_c);
 }
 
-/** @brief Program the PMUD upper temperature comparator threshold.
+/** @brief Set the temperature lower limit threshold in degrees Celsius.
  *
- * @param[in] temp_c Upper threshold in real degrees Celsius.
+ * Applies the inverse BATMON calibration transfer function before writing
+ * @ref PMUD_TEMPLL.
+ *
+ * @param[in] temp_c Lower temperature threshold in degrees Celsius.
  */
-void pmud_set_temp_upper_limit(int16_t temp_c)
+void pmud_set_temperature_lower_limit_c(int16_t temp_c)
 {
-	PMUD_TEMPUL = pmud_temp_degrees_to_code(temp_c);
+	PMUD_TEMPLL = pmud_temperature_c_to_code(temp_c);
 }
 
-/** @brief Program the PMUD lower temperature comparator threshold.
+/** @brief Enable selected BATMON events to contribute to AON_PMU_COMB.
  *
- * @param[in] temp_c Lower threshold in real degrees Celsius.
- */
-void pmud_set_temp_lower_limit(int16_t temp_c)
-{
-	PMUD_TEMPLL = pmud_temp_degrees_to_code(temp_c);
-}
-
-/** @brief Enable one or more PMUD event interrupt mask bits.
- *
- * @param[in] mask Bitmask of @ref PMUD_EVENT_TEMP_OVER_UL etc.
+ * @param[in] mask Bitwise OR of @ref pmud_events flags.
  */
 void pmud_enable_events(uint32_t mask)
 {
-	PMUD_EVENTMASK |= mask;
+	PMUD_EVENTMASK |= mask & PMUD_EVENT_ALL;
 }
 
-/** @brief Disable one or more PMUD event interrupt mask bits.
+/** @brief Disable selected BATMON events from contributing to AON_PMU_COMB.
  *
- * @param[in] mask Bitmask of @ref PMUD_EVENT_TEMP_OVER_UL etc.
+ * @param[in] mask Bitwise OR of @ref pmud_events flags.
  */
 void pmud_disable_events(uint32_t mask)
 {
-	PMUD_EVENTMASK &= ~mask;
+	PMUD_EVENTMASK &= ~(mask & PMUD_EVENT_ALL);
 }
 
-/** @brief Read the active PMUD event flags.
+/** @brief Read BATMON event status flags.
  *
- * @returns Bitmask of active events from PMUD_EVENT.
+ * @param[in] masked True to mask status with @ref PMUD_EVENTMASK, false to
+ *                   return raw @ref PMUD_EVENT flags.
+ * @returns Bitwise OR of active @ref pmud_events flags.
  */
-uint32_t pmud_get_events(void)
+uint32_t pmud_get_event_status(bool masked)
 {
-	return PMUD_EVENT;
+	uint32_t events = PMUD_EVENT & PMUD_EVENT_ALL;
+
+	if (masked) {
+		events &= PMUD_EVENTMASK;
+	}
+
+	return events;
 }
 
-/** @brief Clear one or more latched PMUD event flags (write-1-to-clear).
+/** @brief Clear latched BATMON event status flags.
  *
- * @param[in] mask Bitmask of event flags to clear.
+ * @param[in] mask Bitwise OR of @ref pmud_events flags to clear.
  */
 void pmud_clear_events(uint32_t mask)
 {
-	PMUD_EVENT = mask;
+	PMUD_EVENT = mask & PMUD_EVENT_ALL;
+}
+
+/** @brief Enable the DCDC load meter. */
+void pmud_enable_dcdc_load_meter(void)
+{
+	PMUD_DCDCCFG |= PMUD_DCDCCFG_LMEN;
+}
+
+/** @brief Disable the DCDC load meter. */
+void pmud_disable_dcdc_load_meter(void)
+{
+	PMUD_DCDCCFG &= ~PMUD_DCDCCFG_LMEN;
+}
+
+/** @brief Configure hardware adaptive DCDC IPEAK adjustment thresholds.
+ *
+ * Thresholds are clamped to the valid hardware percentage range [1, 100].
+ *
+ * @param[in] enable True to enable adaptive IPEAK adjustment, false to disable.
+ * @param[in] low_th Low load meter threshold percentage (1..100).
+ * @param[in] high_th High load meter threshold percentage (1..100).
+ */
+void pmud_configure_dcdc_adaptive_ipeak(bool enable, uint8_t low_th,
+					uint8_t high_th)
+{
+	uint32_t cfg = PMUD_DCDCCFG;
+	uint32_t lo = low_th;
+	uint32_t hi = high_th;
+
+	if (lo < PMUD_DCDC_TH_MIN) {
+		lo = PMUD_DCDC_TH_MIN;
+	} else if (lo > PMUD_DCDC_TH_MAX) {
+		lo = PMUD_DCDC_TH_MAX;
+	}
+
+	if (hi < PMUD_DCDC_TH_MIN) {
+		hi = PMUD_DCDC_TH_MIN;
+	} else if (hi > PMUD_DCDC_TH_MAX) {
+		hi = PMUD_DCDC_TH_MAX;
+	}
+
+	cfg &= ~(PMUD_DCDCCFG_LM_HIGHTH_MASK | PMUD_DCDCCFG_LM_LOWTH_MASK |
+		 PMUD_DCDCCFG_ADP_IPEAK_EN);
+	cfg |= (hi << PMUD_DCDCCFG_LM_HIGHTH_SHIFT) |
+	       (lo << PMUD_DCDCCFG_LM_LOWTH_SHIFT);
+	if (enable) {
+		cfg |= PMUD_DCDCCFG_ADP_IPEAK_EN;
+	}
+
+	PMUD_DCDCCFG = cfg;
+}
+
+/** @brief Read the DCDC load meter output percentage (1..100).
+ *
+ * @returns Current DCDC load percentage.
+ */
+uint8_t pmud_get_dcdc_load(void)
+{
+	return (uint8_t)((PMUD_DCDCSTAT & PMUD_DCDCSTAT_LOAD_MASK) >>
+			 PMUD_DCDCSTAT_LOAD_SHIFT);
+}
+
+/** @brief Read the currently active DCDC IPEAK setting.
+ *
+ * @returns 3-bit DCDC IPEAK value from @ref PMUD_DCDCSTAT.
+ */
+uint8_t pmud_get_dcdc_ipeak(void)
+{
+	return (uint8_t)((PMUD_DCDCSTAT & PMUD_DCDCSTAT_IPEAK_MASK) >>
+			 PMUD_DCDCSTAT_IPEAK_SHIFT);
 }
 
 /**@}*/
