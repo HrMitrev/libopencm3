@@ -8,6 +8,7 @@
  *
  * LGPL License Terms @ref lgpl_license
  */
+
 /*
  * This file is part of the libopencm3 project.
  *
@@ -29,51 +30,222 @@
 
 #include <libopencm3/cc23xx/ioc.h>
 
-/** @brief Write full IOC configuration and port mux for a DIO pin.
+/** @brief Return the number of DIO pins reported by @ref IOC_DESCEX.
  *
- * @param[in] pin DIO index (0..25).
- * @param[in] config Bitwise OR of IOC_* electrical/edge/pull flags.
- * @param[in] portcfg Port mux selection (@ref ioc_portcfg).
+ * @returns Total DIO count (`NUMDIO + 1`).
  */
-void ioc_set_config(uint32_t pin, uint32_t config, uint32_t portcfg)
+uint32_t ioc_get_dio_count(void)
 {
-	uint32_t reg32 = config & ~(IOC_PORTCFG_MASK << IOC_PORTCFG_SHIFT);
-
-	reg32 |= (portcfg & IOC_PORTCFG_MASK) << IOC_PORTCFG_SHIFT;
-	IOC_IOC(pin) = reg32;
+	return ((IOC_DESCEX & IOC_DESCEX_NUMDIO_MASK) >>
+		IOC_DESCEX_NUMDIO_SHIFT) + 1U;
 }
 
-/** @brief Read raw IOC configuration register for a DIO pin.
+/** @brief Configure both pad attributes and peripheral mux for a DIO pin.
  *
- * @param[in] pin DIO index (0..25).
- * @returns Current IOC_IOC(pin) register value.
+ * @param[in] dio     DIO pin index (0..25).
+ * @param[in] config  Bitwise OR of pad configuration flags (`IOC_HYSTEN`,
+ *                    `IOC_INPEN`, `IOC_IOMODE_*`, `IOC_PULLCTL_*`, etc.).
+ * @param[in] portcfg Peripheral mux selection (`IOC_PORTCFG_*`).
  */
-uint32_t ioc_get_config(uint32_t pin)
+void ioc_configure_pin(uint8_t dio, uint32_t config, uint32_t portcfg)
 {
-	return IOC_IOC(pin);
+	if (dio < IOC_DIO_COUNT) {
+		IOC_IOC(dio) = (config & IOC_CONFIG_ALL_MASK) |
+			       (portcfg & IOC_PORTCFG_MASK);
+	}
 }
 
-/** @brief Update only the port multiplexer selection for a DIO pin.
+/** @brief Reset a DIO pin IOC configuration register to its default (0).
  *
- * @param[in] pin DIO index (0..25).
- * @param[in] portcfg Port mux selection (@ref ioc_portcfg).
+ * Restores the pin to base GPIO mode with input buffer, pulls, edge detection,
+ * and wakeup disabled.
+ *
+ * @param[in] dio DIO pin index (0..25).
  */
-void ioc_set_mux(uint32_t pin, uint32_t portcfg)
+void ioc_reset_pin(uint8_t dio)
 {
-	uint32_t reg32 = IOC_IOC(pin);
-
-	reg32 &= ~(IOC_PORTCFG_MASK << IOC_PORTCFG_SHIFT);
-	reg32 |= (portcfg & IOC_PORTCFG_MASK) << IOC_PORTCFG_SHIFT;
-	IOC_IOC(pin) = reg32;
+	if (dio < IOC_DIO_COUNT) {
+		IOC_IOC(dio) = 0U;
+	}
 }
 
-/** @brief Reset a DIO pin's IOC configuration to its default Hi-Z state.
+/** @brief Update pad configuration bits for a DIO pin while preserving mux.
  *
- * @param[in] pin DIO index (0..25).
+ * @param[in] dio    DIO pin index (0..25).
+ * @param[in] config Bitwise OR of pad configuration flags.
  */
-void ioc_reset_pin(uint32_t pin)
+void ioc_set_pin_config(uint8_t dio, uint32_t config)
 {
-	IOC_IOC(pin) = 0U;
+	if (dio < IOC_DIO_COUNT) {
+		uint32_t mux = IOC_IOC(dio) & IOC_PORTCFG_MASK;
+
+		IOC_IOC(dio) = (config & IOC_CONFIG_ALL_MASK) | mux;
+	}
+}
+
+/** @brief Read the pad configuration bits of a DIO pin (excluding mux).
+ *
+ * @param[in] dio DIO pin index (0..25).
+ * @returns Pad configuration flags masked with @ref IOC_CONFIG_ALL_MASK.
+ */
+uint32_t ioc_get_pin_config(uint8_t dio)
+{
+	if (dio >= IOC_DIO_COUNT) {
+		return 0U;
+	}
+
+	return IOC_IOC(dio) & IOC_CONFIG_ALL_MASK;
+}
+
+/** @brief Update the peripheral mux selection for a DIO pin.
+ *
+ * @param[in] dio     DIO pin index (0..25).
+ * @param[in] portcfg Peripheral mux selection (`IOC_PORTCFG_*`).
+ */
+void ioc_set_pin_mux(uint8_t dio, uint32_t portcfg)
+{
+	if (dio < IOC_DIO_COUNT) {
+		uint32_t reg = IOC_IOC(dio) & ~IOC_PORTCFG_MASK;
+
+		IOC_IOC(dio) = reg | (portcfg & IOC_PORTCFG_MASK);
+	}
+}
+
+/** @brief Read the peripheral mux selection of a DIO pin.
+ *
+ * @param[in] dio DIO pin index (0..25).
+ * @returns One of `IOC_PORTCFG_*` (0 if out of range).
+ */
+uint32_t ioc_get_pin_mux(uint8_t dio)
+{
+	if (dio >= IOC_DIO_COUNT) {
+		return 0U;
+	}
+
+	return IOC_IOC(dio) & IOC_PORTCFG_MASK;
+}
+
+/** @brief Configure the internal pull resistor of a DIO pin.
+ *
+ * @param[in] dio  DIO pin index (0..25).
+ * @param[in] pull @ref IOC_PULLCTL_DIS, @ref IOC_PULLCTL_DOWN, or
+ *                 @ref IOC_PULLCTL_UP.
+ */
+void ioc_set_pin_pull(uint8_t dio, uint32_t pull)
+{
+	if (dio < IOC_DIO_COUNT) {
+		uint32_t reg = IOC_IOC(dio) & ~IOC_PULLCTL_MASK;
+
+		IOC_IOC(dio) = reg | (pull & IOC_PULLCTL_MASK);
+	}
+}
+
+/** @brief Configure edge detection on a DIO pin.
+ *
+ * @param[in] dio  DIO pin index (0..25).
+ * @param[in] edge One of `IOC_EDGEDET_*`.
+ */
+void ioc_set_pin_edge_detect(uint8_t dio, uint32_t edge)
+{
+	if (dio < IOC_DIO_COUNT) {
+		uint32_t reg = IOC_IOC(dio) & ~IOC_EDGEDET_MASK;
+
+		IOC_IOC(dio) = reg | (edge & IOC_EDGEDET_MASK);
+	}
+}
+
+/** @brief Enable or disable the digital input buffer of a DIO pin.
+ *
+ * @param[in] dio    DIO pin index (0..25).
+ * @param[in] enable True to enable digital input, false to disable.
+ */
+void ioc_set_pin_input_enable(uint8_t dio, bool enable)
+{
+	if (dio < IOC_DIO_COUNT) {
+		if (enable) {
+			IOC_IOC(dio) |= IOC_INPEN;
+		} else {
+			IOC_IOC(dio) &= ~IOC_INPEN;
+		}
+	}
+}
+
+/** @brief Enable or disable input hysteresis on a DIO pin.
+ *
+ * @param[in] dio    DIO pin index (0..25).
+ * @param[in] enable True to enable hysteresis, false to disable.
+ */
+void ioc_set_pin_hysteresis(uint8_t dio, bool enable)
+{
+	if (dio < IOC_DIO_COUNT) {
+		if (enable) {
+			IOC_IOC(dio) |= IOC_HYSTEN;
+		} else {
+			IOC_IOC(dio) &= ~IOC_HYSTEN;
+		}
+	}
+}
+
+/** @brief Enable or disable standby wakeup on edge detection for a DIO pin.
+ *
+ * @param[in] dio    DIO pin index (0..25).
+ * @param[in] enable True to enable standby wakeup, false to disable.
+ */
+void ioc_set_pin_standby_wakeup(uint8_t dio, bool enable)
+{
+	if (dio < IOC_DIO_COUNT) {
+		if (enable) {
+			IOC_IOC(dio) |= IOC_WUENSB;
+		} else {
+			IOC_IOC(dio) &= ~IOC_WUENSB;
+		}
+	}
+}
+
+/** @brief Configure shutdown wakeup pad level for a DIO pin.
+ *
+ * @param[in] dio   DIO pin index (0..25).
+ * @param[in] wucfg @ref IOC_WUCFGSD_DIS, @ref IOC_WUCFGSD_WAKE_LOW, or
+ *                  @ref IOC_WUCFGSD_WAKE_HIGH.
+ */
+void ioc_set_pin_shutdown_wakeup(uint8_t dio, uint32_t wucfg)
+{
+	if (dio < IOC_DIO_COUNT) {
+		uint32_t reg = IOC_IOC(dio) & ~IOC_WUCFGSD_MASK;
+
+		IOC_IOC(dio) = reg | (wucfg & IOC_WUCFGSD_MASK);
+	}
+}
+
+/** @brief Configure the IOC AON event publisher for a DIO pin.
+ *
+ * @param[in] dio    DIO pin index (0..25).
+ * @param[in] enable True to enable publishing edge events on EVTULL.
+ */
+void ioc_configure_aon_event(uint8_t dio, bool enable)
+{
+	if (dio < IOC_DIO_COUNT) {
+		uint32_t reg = ((uint32_t)dio << IOC_EVTCFG_DIOSEL_SHIFT) &
+			       IOC_EVTCFG_DIOSEL_MASK;
+
+		if (enable) {
+			reg |= IOC_EVTCFG_EVTEN;
+		}
+
+		IOC_EVTCFG = reg;
+	}
+}
+
+/** @brief Check whether the IOC AON event flag (@ref IOC_EVTCFG_EVTIFG) is set. */
+bool ioc_get_aon_event_flag(void)
+{
+	return (IOC_EVTCFG & IOC_EVTCFG_EVTIFG) != 0U;
+}
+
+/** @brief Clear the IOC AON event flag (@ref IOC_EVTCFG_EVTIFG). */
+void ioc_clear_aon_event_flag(void)
+{
+	IOC_EVTCFG &= ~IOC_EVTCFG_EVTIFG;
 }
 
 /**@}*/
