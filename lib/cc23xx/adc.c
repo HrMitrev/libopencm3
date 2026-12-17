@@ -568,24 +568,24 @@ uint16_t adc_get_adjustment_gain(enum adc_ref ref)
 
 	switch (ref) {
 	case ADC_REF_1V4:
-		gain = (uint16_t)((FCFG_ADC_GAIN1 >>
-				   FCFG_ADC_GAIN1_INTREF1P4V_SHIFT) &
-				  FCFG_ADC_GAIN_MASK);
+		gain = (uint16_t)((FCFG_ADC_GAIN1 &
+				   FCFG_ADC_GAIN1_INTREF1P4V_MASK) >>
+				  FCFG_ADC_GAIN1_INTREF1P4V_SHIFT);
 		break;
 	case ADC_REF_2V5:
-		gain = (uint16_t)((FCFG_ADC_GAIN1 >>
-				   FCFG_ADC_GAIN1_INTREF2P5V_SHIFT) &
-				  FCFG_ADC_GAIN_MASK);
+		gain = (uint16_t)((FCFG_ADC_GAIN1 &
+				   FCFG_ADC_GAIN1_INTREF2P5V_MASK) >>
+				  FCFG_ADC_GAIN1_INTREF2P5V_SHIFT);
 		break;
 	case ADC_REF_EXT:
-		gain = (uint16_t)((FCFG_ADC_GAIN0 >>
-				   FCFG_ADC_GAIN0_EXTREF_SHIFT) &
-				  FCFG_ADC_GAIN_MASK);
+		gain = (uint16_t)((FCFG_ADC_GAIN0 &
+				   FCFG_ADC_GAIN0_EXTREF_MASK) >>
+				  FCFG_ADC_GAIN0_EXTREF_SHIFT);
 		break;
 	case ADC_REF_VDDS:
-		gain = (uint16_t)((FCFG_ADC_GAIN0 >>
-				   FCFG_ADC_GAIN0_VDDS_SHIFT) &
-				  FCFG_ADC_GAIN_MASK);
+		gain = (uint16_t)((FCFG_ADC_GAIN0 &
+				   FCFG_ADC_GAIN0_VDDS_MASK) >>
+				  FCFG_ADC_GAIN0_VDDS_SHIFT);
 		break;
 	default:
 		gain = ADC_GAIN_UNITY;
@@ -617,24 +617,24 @@ void adc_set_adjustment_offset(enum adc_ref ref)
 
 	switch (ref) {
 	case ADC_REF_1V4:
-		offset = (int8_t)((offset_reg >>
-				   FCFG_ADC_OFFSET_INTREF1P4V_SHIFT) &
-				  FCFG_ADC_OFFSET_MASK);
+		offset = (int8_t)((offset_reg &
+				   FCFG_ADC_OFFSET_INTREF1P4V_MASK) >>
+				  FCFG_ADC_OFFSET_INTREF1P4V_SHIFT);
 		break;
 	case ADC_REF_2V5:
-		offset = (int8_t)((offset_reg >>
-				   FCFG_ADC_OFFSET_INTREF2P5V_SHIFT) &
-				  FCFG_ADC_OFFSET_MASK);
+		offset = (int8_t)((offset_reg &
+				   FCFG_ADC_OFFSET_INTREF2P5V_MASK) >>
+				  FCFG_ADC_OFFSET_INTREF2P5V_SHIFT);
 		break;
 	case ADC_REF_EXT:
-		offset = (int8_t)((offset_reg >>
-				   FCFG_ADC_OFFSET_EXTREF_SHIFT) &
-				  FCFG_ADC_OFFSET_MASK);
+		offset = (int8_t)((offset_reg &
+				   FCFG_ADC_OFFSET_EXTREF_MASK) >>
+				  FCFG_ADC_OFFSET_EXTREF_SHIFT);
 		break;
 	case ADC_REF_VDDS:
-		offset = (int8_t)((offset_reg >>
-				   FCFG_ADC_OFFSET_VDDS_SHIFT) &
-				  FCFG_ADC_OFFSET_MASK);
+		offset = (int8_t)((offset_reg &
+				   FCFG_ADC_OFFSET_VDDS_MASK) >>
+				  FCFG_ADC_OFFSET_VDDS_SHIFT);
 		break;
 	default:
 		offset = 0;

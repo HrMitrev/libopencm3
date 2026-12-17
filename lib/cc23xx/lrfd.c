@@ -1160,18 +1160,18 @@ static void lrfd_apply_dcoldo_temp_trim(uint8_t rev, int32_t temp_c)
 
 		if ((temp_c >= (LRFD_TEMP_NOM_C + LRFD_DCOLDO_DEADBAND_C)) ||
 		    (temp_c <= (LRFD_TEMP_NOM_C - LRFD_DCOLDO_DEADBAND_C))) {
-			int32_t fmin = (int32_t)((ext1 >>
-						  FCFG_RF_EXT1_DCOLDO_FMIN_SHIFT) &
-						 FCFG_RF_EXT1_FIELD2_MASK);
-			int32_t fmax = (int32_t)((ext1 >>
-						  FCFG_RF_EXT1_DCOLDO_FMAX_SHIFT) &
-						 FCFG_RF_EXT1_FIELD2_MASK);
-			int32_t smin = (int32_t)((ext1 >>
-						  FCFG_RF_EXT1_DCOLDO_SMIN_SHIFT) &
-						 FCFG_RF_EXT1_FIELD2_MASK);
-			int32_t smax = (int32_t)((ext1 >>
-						  FCFG_RF_EXT1_DCOLDO_SMAX_SHIFT) &
-						 FCFG_RF_EXT1_FIELD2_MASK);
+			int32_t fmin = (int32_t)((ext1 &
+						  FCFG_RF_EXT1_DCOLDO_FMIN_MASK) >>
+						 FCFG_RF_EXT1_DCOLDO_FMIN_SHIFT);
+			int32_t fmax = (int32_t)((ext1 &
+						  FCFG_RF_EXT1_DCOLDO_FMAX_MASK) >>
+						 FCFG_RF_EXT1_DCOLDO_FMAX_SHIFT);
+			int32_t smin = (int32_t)((ext1 &
+						  FCFG_RF_EXT1_DCOLDO_SMIN_MASK) >>
+						 FCFG_RF_EXT1_DCOLDO_SMIN_SHIFT);
+			int32_t smax = (int32_t)((ext1 &
+						  FCFG_RF_EXT1_DCOLDO_SMAX_MASK) >>
+						 FCFG_RF_EXT1_DCOLDO_SMAX_SHIFT);
 			int32_t diff = LRFD_TEMP_NOM_C - temp_c;
 			int32_t sat_first;
 			int32_t sat_second;
@@ -1261,10 +1261,10 @@ static void lrfd_apply_temp_trims_internal(int32_t temp_c)
 	if (rev >= LRFD_TRIM_REV_FULL_FEATURES) {
 		uint32_t ext1 = FCFG_RF_EXT_TRIM1;
 		uint32_t ext0 = FCFG_RF_EXT_TRIM0;
-		uint32_t tthrl = (ext1 >> FCFG_RF_EXT1_TTHRL_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK;
-		uint32_t tthrh = (ext1 >> FCFG_RF_EXT1_TTHRH_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK;
+		uint32_t tthrl = (ext1 & FCFG_RF_EXT1_TTHRL_MASK) >>
+				 FCFG_RF_EXT1_TTHRL_SHIFT;
+		uint32_t tthrh = (ext1 & FCFG_RF_EXT1_TTHRH_MASK) >>
+				 FCFG_RF_EXT1_TTHRH_SHIFT;
 		int32_t low_thr = LRFD_TEMP_MIN_C +
 				  (int32_t)(tthrl << LRFD_EXT1_TEMP_SCALE_EXP);
 		int32_t high_thr = LRFD_TEMP_MAX_C -
@@ -1275,31 +1275,31 @@ static void lrfd_apply_temp_trims_internal(int32_t temp_c)
 
 			divldo_off = lrfd_ext1_trim_adj(
 				diff, tthrl, LRFD_DIVLDO_TEMP_ADJ_FACTOR *
-				((ext1 >> FCFG_RF_EXT1_DIVLDO_MIN_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK));
+				((ext1 & FCFG_RF_EXT1_DIVLDO_MIN_MASK) >>
+				 FCFG_RF_EXT1_DIVLDO_MIN_SHIFT));
 			tdcldo_off = lrfd_ext1_trim_adj(
 				diff, tthrl, LRFD_TDCLDO_TEMP_ADJ_FACTOR *
-				((ext1 >> FCFG_RF_EXT1_TDCLDO_MIN_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK));
+				((ext1 & FCFG_RF_EXT1_TDCLDO_MIN_MASK) >>
+				 FCFG_RF_EXT1_TDCLDO_MIN_SHIFT));
 			rtrim_off = lrfd_ext1_trim_adj(
 				diff, tthrl, LRFD_RTRIM_TEMP_ADJ_FACTOR *
-				((ext1 >> FCFG_RF_EXT1_RTRIM_MIN_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK));
+				((ext1 & FCFG_RF_EXT1_RTRIM_MIN_MASK) >>
+				 FCFG_RF_EXT1_RTRIM_MIN_SHIFT));
 		} else if (temp_c > high_thr) {
 			uint32_t diff = (uint32_t)(temp_c - high_thr);
 
 			divldo_off = lrfd_ext1_trim_adj(
 				diff, tthrh, LRFD_DIVLDO_TEMP_ADJ_FACTOR *
-				((ext1 >> FCFG_RF_EXT1_DIVLDO_MAX_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK));
+				((ext1 & FCFG_RF_EXT1_DIVLDO_MAX_MASK) >>
+				 FCFG_RF_EXT1_DIVLDO_MAX_SHIFT));
 			tdcldo_off = lrfd_ext1_trim_adj(
 				diff, tthrh, LRFD_TDCLDO_TEMP_ADJ_FACTOR *
-				((ext1 >> FCFG_RF_EXT1_TDCLDO_MAX_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK));
+				((ext1 & FCFG_RF_EXT1_TDCLDO_MAX_MASK) >>
+				 FCFG_RF_EXT1_TDCLDO_MAX_SHIFT));
 			rtrim_off = lrfd_ext1_trim_adj(
 				diff, tthrh, LRFD_RTRIM_TEMP_ADJ_FACTOR *
-				((ext1 >> FCFG_RF_EXT1_RTRIM_MAX_SHIFT) &
-				 FCFG_RF_EXT1_FIELD2_MASK));
+				((ext1 & FCFG_RF_EXT1_RTRIM_MAX_MASK) >>
+				 FCFG_RF_EXT1_RTRIM_MAX_SHIFT));
 		}
 
 		rssi_temp_off = lrfd_ext0_trim_adj(
