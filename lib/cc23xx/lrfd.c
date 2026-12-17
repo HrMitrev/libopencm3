@@ -211,9 +211,7 @@ static void lrfd_apply_clock_dependencies_locked(void)
 		}
 	} else if (clkctl != 0U) {
 		clkctl_periph_clock_enable(CLKCTL_LRFD);
-		while (!clkctl_periph_clock_is_enabled(CLKCTL_LRFD)) {
-			/* Wait for LRFD peripheral clock to settle */
-		}
+		clkctl_periph_clock_wait_enabled(CLKCTL_LRFD);
 		LRFDDBELL_CLKCTL = (uint32_t)clkctl & ~LRFD_CLK_DEP_LRFD;
 	}
 }

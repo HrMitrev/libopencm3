@@ -2,7 +2,7 @@
  *
  * @ingroup peripheral_apis
  *
- * @brief <b>libopencm3 TI CC23xx Peripheral Clock Controller (CLKCTL)</b>
+ * @brief <b>libopencm3 TI CC23xx Clock Controller (CLKCTL)</b>
  *
  * @version 1.0.0
  *
@@ -29,42 +29,86 @@
 
 #include <libopencm3/cc23xx/clkctl.h>
 
-/** @brief Enable a peripheral clock in CLKCTL.
+/** @brief Enable one or more peripheral clocks in CLKCTL.
  *
- * @param[in] periph Peripheral identifier (@ref clkctl_periph).
+ * @param[in] periph Bitwise OR of @ref clkctl_periphs flags.
  */
-void clkctl_periph_clock_enable(enum clkctl_periph periph)
+void clkctl_periph_clock_enable(uint32_t periph)
 {
-	CLKCTL_CLKENSET0 = (uint32_t)periph;
+	CLKCTL_CLKENSET0 = periph;
 }
 
-/** @brief Disable a peripheral clock in CLKCTL.
+/** @brief Disable one or more peripheral clocks in CLKCTL.
  *
- * @param[in] periph Peripheral identifier (@ref clkctl_periph).
+ * @param[in] periph Bitwise OR of @ref clkctl_periphs flags.
  */
-void clkctl_periph_clock_disable(enum clkctl_periph periph)
+void clkctl_periph_clock_disable(uint32_t periph)
 {
-	CLKCTL_CLKENCLR0 = (uint32_t)periph;
+	CLKCTL_CLKENCLR0 = periph;
 }
 
-/** @brief Check whether a peripheral clock is enabled in CLKCTL.
+/** @brief Check whether all specified peripheral clocks are enabled.
  *
- * @param[in] periph Peripheral identifier (@ref clkctl_periph).
- * @returns True if the clock is currently enabled.
+ * @param[in] periph Bitwise OR of @ref clkctl_periphs flags.
+ * @returns True if @p periph is non-zero and every requested clock bit is set
+ *          in @ref CLKCTL_CLKCFG0.
  */
-bool clkctl_periph_clock_is_enabled(enum clkctl_periph periph)
+bool clkctl_periph_clock_is_enabled(uint32_t periph)
 {
-	return (CLKCTL_CLKCFG0 & (uint32_t)periph) != 0U;
+	return (periph != 0U) && ((CLKCTL_CLKCFG0 & periph) == periph);
 }
 
-/** @brief Configure whether the flash LDO powers down during CPU IDLE (WFI).
+/** @brief Wait until all specified peripheral clocks read back enabled.
  *
- * @param[in] enable True to allow flash LDO power-down in IDLE, false to keep
- *            it powered on.
+ * Polls @ref CLKCTL_CLKCFG0 until every bit in @p periph is set. Returns
+ * immediately if @p periph is zero.
+ *
+ * @param[in] periph Bitwise OR of @ref clkctl_periphs flags.
  */
-void clkctl_set_flash_ldo_off_in_idle(bool enable)
+void clkctl_periph_clock_wait_enabled(uint32_t periph)
 {
-	CLKCTL_IDLECFG = enable ? CLKCTL_IDLECFG_MODE : 0U;
+	while ((CLKCTL_CLKCFG0 & periph) != periph) {
+		continue;
+	}
+}
+
+/** @brief Read the bitmask of currently enabled peripheral clocks.
+ *
+ * @returns Raw @ref CLKCTL_CLKCFG0 register value.
+ */
+uint32_t clkctl_get_enabled_clocks(void)
+{
+	return CLKCTL_CLKCFG0;
+}
+
+/** @brief Check whether all specified peripherals are available on the device.
+ *
+ * @param[in] periph Bitwise OR of @ref clkctl_periphs flags.
+ * @returns True if @p periph is non-zero and every requested IP bit is set in
+ *          @ref CLKCTL_DESCEX0.
+ */
+bool clkctl_periph_is_available(uint32_t periph)
+{
+	return (periph != 0U) && ((CLKCTL_DESCEX0 & periph) == periph);
+}
+
+/** @brief Configure the flash LDO to turn off in SLEEP/IDLE mode.
+ *
+ * Reduces SLEEP/IDLE current at the expense of longer wake-up latency.
+ * Software must ensure DMA never accesses flash/NVM while in IDLE.
+ */
+void clkctl_enable_flash_ldo_off_in_idle(void)
+{
+	CLKCTL_IDLECFG = CLKCTL_IDLECFG_MODE_LDO_OFF;
+}
+
+/** @brief Keep the flash LDO enabled in SLEEP/IDLE mode.
+ *
+ * Provides faster wake-up latency from SLEEP/IDLE mode.
+ */
+void clkctl_disable_flash_ldo_off_in_idle(void)
+{
+	CLKCTL_IDLECFG = CLKCTL_IDLECFG_MODE_LDO_ON;
 }
 
 /**@}*/
