@@ -530,7 +530,8 @@ BEGIN_DECLS
 void ckmd_enable_interrupts(uint32_t mask);
 void ckmd_disable_interrupts(uint32_t mask);
 void ckmd_clear_interrupts(uint32_t mask);
-uint32_t ckmd_get_interrupt_status(bool masked);
+uint32_t ckmd_get_raw_interrupt_status(void);
+uint32_t ckmd_get_masked_interrupt_status(void);
 
 void ckmd_enable_hp_clock_buffer(void);
 void ckmd_disable_hp_clock_buffer(void);

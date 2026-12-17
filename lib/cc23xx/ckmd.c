@@ -65,14 +65,22 @@ void ckmd_clear_interrupts(uint32_t mask)
 	CKMD_ICLR = mask & CKMD_INT_ALL;
 }
 
-/** @brief Read CKMD raw or masked interrupt status.
+/** @brief Read CKMD raw interrupt status (@ref CKMD_RIS).
  *
- * @param[in] masked True to read @ref CKMD_MIS, false to read @ref CKMD_RIS.
  * @returns Bitwise OR of active @ref ckmd_int flags.
  */
-uint32_t ckmd_get_interrupt_status(bool masked)
+uint32_t ckmd_get_raw_interrupt_status(void)
 {
-	return masked ? CKMD_MIS : CKMD_RIS;
+	return CKMD_RIS;
+}
+
+/** @brief Read CKMD masked interrupt status (@ref CKMD_MIS).
+ *
+ * @returns Bitwise OR of active masked @ref ckmd_int flags.
+ */
+uint32_t ckmd_get_masked_interrupt_status(void)
+{
+	return CKMD_MIS;
 }
 
 /* --- HFXT control, LDO, and amplitude ADC -------------------------------- */
