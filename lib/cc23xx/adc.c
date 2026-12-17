@@ -641,12 +641,13 @@ void adc_set_adjustment_offset(enum adc_ref ref)
 		break;
 	}
 
-	offset_field = ((uint32_t)(int32_t)offset) & SYS0_TMUTE2_OFFSET_MASK;
+	offset_field = (((uint32_t)(int32_t)offset) <<
+			SYS0_TMUTE2_OFFSET_SHIFT) & SYS0_TMUTE2_OFFSET_MASK;
 
 	irq_masked = cm_mask_interrupts(true);
 	tmute2 = SYS0_TMUTE2;
-	tmute2 &= ~(SYS0_TMUTE2_OFFSET_MASK << SYS0_TMUTE2_OFFSET_SHIFT);
-	tmute2 |= offset_field << SYS0_TMUTE2_OFFSET_SHIFT;
+	tmute2 &= ~SYS0_TMUTE2_OFFSET_MASK;
+	tmute2 |= offset_field;
 
 	SYS0_MUNLOCK = SYS0_MUNLOCK_KEY_UNLOCK;
 	SYS0_TMUTE2 = tmute2;
