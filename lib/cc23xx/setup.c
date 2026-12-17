@@ -36,13 +36,16 @@
 
 /* Verify CCFG struct matches hardware 2 KiB sector and CRC offsets */
 struct ccfg_layout_check {
-	char size_ok[(sizeof(struct ccfg) == CCFG_SIZE) ? 1 : -1];
+	char size_ok[
+		(sizeof(struct cc23xx_ccfg) == CCFG_SECTOR_SIZE) ? 1 : -1];
 	char boot_crc_off_ok[
-		(offsetof(struct ccfg, boot_cfg.crc32) == 0x00CU) ? 1 : -1];
+		(offsetof(struct cc23xx_ccfg, boot_cfg.crc32) == 0x00CU) ?
+		1 : -1];
 	char main_crc_off_ok[
-		(offsetof(struct ccfg, crc32) == 0x74CU) ? 1 : -1];
+		(offsetof(struct cc23xx_ccfg, crc32) == 0x74CU) ? 1 : -1];
 	char dbg_crc_off_ok[
-		(offsetof(struct ccfg, debug_cfg.crc32) == 0x7FCU) ? 1 : -1];
+		(offsetof(struct cc23xx_ccfg, debug_cfg.crc32) == 0x7FCU) ?
+		1 : -1];
 };
 
 /** @brief Apply CC23xx early silicon trim and HFXT ramp errata workarounds. */
