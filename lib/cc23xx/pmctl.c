@@ -2,7 +2,7 @@
  *
  * @ingroup peripheral_apis
  *
- * @brief <b>libopencm3 TI CC23xx Power Management Controller</b>
+ * @brief <b>libopencm3 TI CC23xx Power Management Controller (PMCTL)</b>
  *
  * @version 1.0.0
  *
@@ -33,85 +33,204 @@
 #include <libopencm3/cc23xx/hapi.h>
 #include <libopencm3/cc23xx/pmctl.h>
 
-#ifdef __GNUC__
-#define PMCTL_NOINLINE			__attribute__((noinline))
-#else
-#define PMCTL_NOINLINE
-#endif
-
-/** @brief Read the raw reset status register (PMCTL_RSTSTA). */
+/** @brief Read the system reset status register.
+ *
+ * Compare the return value against @ref pmctl_reset_reasons constants.
+ *
+ * @returns Raw @ref PMCTL_RSTSTA register value.
+ */
 uint32_t pmctl_get_reset_reason(void)
 {
 	return PMCTL_RSTSTA;
 }
 
-/** @brief Trigger an immediate system reset (does not return). */
+/** @brief Trigger an immediate software system reset.
+ *
+ * Disables interrupts, asserts @ref PMCTL_RSTCTL_SYSRST, and waits for the
+ * hardware reset to take effect. After reboot, @ref pmctl_get_reset_reason
+ * returns @ref PMCTL_RESET_SYSTEM.
+ */
 void pmctl_reset_system(void)
 {
 	cm_disable_interrupts();
 	PMCTL_RSTCTL |= PMCTL_RSTCTL_SYSRST;
-	while (true);
+
+	for (;;) {
+		continue;
+	}
 }
 
-/** @brief Read the ROM boot status flag byte (PMCTL_BOOTSTA). */
-uint32_t pmctl_get_boot_status(void)
-{
-	return (PMCTL_BOOTSTA >> PMCTL_BOOTSTA_FLAG_SHIFT) &
-	       PMCTL_BOOTSTA_FLAG_MASK;
-}
-
-/** @brief Select the VDDR voltage regulator (DCDC or GLDO).
- *
- * @param[in] regulator @ref PMCTL_VDDRCTL_SELECT_DCDC or
- *            @ref PMCTL_VDDRCTL_SELECT_GLDO.
- */
-void pmctl_set_vddr_regulator(uint32_t regulator)
-{
-	uint32_t reg32 = PMCTL_VDDRCTL & ~PMCTL_VDDRCTL_SELECT;
-
-	PMCTL_VDDRCTL = reg32 | (regulator & PMCTL_VDDRCTL_SELECT);
-}
-
-/** @brief Read the currently selected VDDR voltage regulator. */
-uint32_t pmctl_get_vddr_regulator(void)
-{
-	return PMCTL_VDDRCTL & PMCTL_VDDRCTL_SELECT;
-}
-
-/** @brief Arm the LF clock-loss reset detector during standby. */
-void pmctl_enable_lfloss_reset(void)
+/** @brief Arm LF clock loss detection to trigger a system reset. */
+void pmctl_enable_lf_clock_loss_reset(void)
 {
 	PMCTL_RSTCTL |= PMCTL_RSTCTL_LFLOSS;
 }
 
-/** @brief Enable the hardware thermal shutdown reset comparator. */
+/** @brief Disarm LF clock loss system reset. */
+void pmctl_disable_lf_clock_loss_reset(void)
+{
+	PMCTL_RSTCTL &= ~PMCTL_RSTCTL_LFLOSS;
+}
+
+/** @brief Enable the thermal shutdown (TSD) comparator reset. */
 void pmctl_enable_thermal_shutdown(void)
 {
 	PMCTL_RSTCTL |= PMCTL_RSTCTL_TSDEN;
 }
 
-/** @brief Enter standby via ROM HapiEnterStandby(), switching safely to MSP.
+/** @brief Enter STANDBY mode via ROM HapiEnterStandby() with a copy list.
  *
- * HapiEnterStandby() saves CPU state on MSP and restores it on wakeup on MSP.
- * Stashes CONTROL in static memory across the MSP switch so callers running
- * on PSP (e.g. RTOS idle tasks) do not spill across stack pointers.
+ * Saves CONTROL in a callee-saved register, switches to MSP (`CONTROL = 0`)
+ * as required by CC23xx ROM `HapiEnterStandby()`, invokes the ROM standby
+ * routine, and restores CONTROL upon wakeup — all within a single inline
+ * assembly block so the compiler cannot spill across the stack-pointer switch.
+ *
+ * Preconditions:
+ * - Interrupts must be masked (`PRIMASK = 1`) with wakeup IRQs enabled in NVIC.
+ * - Wakeup events must be configured in EVTULL and `SCB_SCR.SLEEPDEEP` cleared.
+ * - CKMD LDO SW override (`CKMD_LDOCTL`) should be cleared beforehand.
+ *
+ * @param[in] copy_list Optional HAPI copy list applied on wakeup, or NULL.
  */
-PMCTL_NOINLINE void pmctl_enter_standby(void)
+__attribute__((noinline))
+void pmctl_enter_standby_copylist(const uint32_t *copy_list)
 {
-	static uint32_t control_pre_standby;
-	uint32_t reg32;
+	register const uint32_t *r0 __asm__("r0") = copy_list;
+	register void (*fn)(const uint32_t *) __asm__("r3") =
+		HAPI_TABLE->enter_standby;
+	uint32_t saved_ctrl;
 
-	__asm__ volatile ("mrs %0, control" : "=r" (reg32));
-	MMIO32((uintptr_t)&control_pre_standby) = reg32;
+	/*
+	 * ROM HapiEnterStandby() requires execution on MSP (CONTROL.SPSEL=0)
+	 * and follows AAPCS (clobbers r0-r3, r12, lr; preserves r4-r11).
+	 * With r0-r3 bound/clobbered, %0 ("=&l") is allocated in r4-r7.
+	 */
+	__asm__ __volatile__ (
+		"mrs %0, control\n\t"
+		"movs r1, #0\n\t"
+		"msr control, r1\n\t"
+		"isb\n\t"
+		"blx %2\n\t"
+		"msr control, %0\n\t"
+		"isb"
+		: "=&l" (saved_ctrl), "+r" (r0), "+r" (fn)
+		:
+		: "r1", "r2", "r12", "lr", "cc", "memory"
+	);
+}
 
-	__asm__ volatile ("msr control, %0" : : "r" (0U) : "memory");
-	__asm__ volatile ("isb" : : : "memory");
+/** @brief Enter STANDBY mode via ROM HapiEnterStandby() with no copy list.
+ *
+ * Equivalent to `pmctl_enter_standby_copylist(NULL)`.
+ */
+void pmctl_enter_standby(void)
+{
+	pmctl_enter_standby_copylist(NULL);
+}
 
-	hapi_enter_standby(NULL);
+/** @brief Request entry into SHUTDOWN mode.
+ *
+ * Writes the unlock key @ref PMCTL_SHTDWN_KEY_VALID to @ref PMCTL_SHTDWN.
+ * Callers must configure wakeup I/Os beforehand; if no wakeup event is
+ * pending, the device powers down immediately and does not return.
+ */
+void pmctl_enter_shutdown(void)
+{
+	PMCTL_SHTDWN = PMCTL_SHTDWN_KEY_VALID;
+}
 
-	reg32 = MMIO32((uintptr_t)&control_pre_standby);
-	__asm__ volatile ("msr control, %0" : : "r" (reg32) : "memory");
-	__asm__ volatile ("isb" : : : "memory");
+/** @brief Release I/O pad sleep latches after waking from SHUTDOWN.
+ *
+ * Sets @ref PMCTL_SLPCTL_SLPN_DIS, disabling I/O sleep mode and clearing the
+ * @ref PMCTL_RSTSTA_SDDET and @ref PMCTL_RSTSTA_IOWUSD status flags.
+ * Reconfigure all I/O pins before calling this function to avoid glitches.
+ */
+void pmctl_release_io_latches(void)
+{
+	PMCTL_SLPCTL = PMCTL_SLPCTL_SLPN_DIS;
+}
+
+/** @brief Read the wakeup source from @ref PMCTL_WUSTA.
+ *
+ * @returns @ref PMCTL_WUSTA_SRC_STBY or @ref PMCTL_WUSTA_SRC_RST_SHTDWN.
+ */
+uint32_t pmctl_get_wakeup_source(void)
+{
+	return PMCTL_WUSTA & PMCTL_WUSTA_SRC_MASK;
+}
+
+/** @brief Select the VDDR voltage regulator (GLDO or DCDC).
+ *
+ * Preserves the standby VDDR regulation mode bit in @ref PMCTL_VDDRCTL.
+ *
+ * @param[in] regulator @ref PMCTL_VOLTAGE_REGULATOR_GLDO or
+ *                      @ref PMCTL_VOLTAGE_REGULATOR_DCDC.
+ */
+void pmctl_set_voltage_regulator(uint32_t regulator)
+{
+	uint32_t reg = PMCTL_VDDRCTL & ~PMCTL_VDDRCTL_SELECT;
+
+	PMCTL_VDDRCTL = reg | (regulator & PMCTL_VDDRCTL_SELECT);
+}
+
+/** @brief Read the currently selected VDDR voltage regulator.
+ *
+ * @returns @ref PMCTL_VOLTAGE_REGULATOR_GLDO or
+ *          @ref PMCTL_VOLTAGE_REGULATOR_DCDC.
+ */
+uint32_t pmctl_get_voltage_regulator(void)
+{
+	return PMCTL_VDDRCTL & PMCTL_VDDRCTL_SELECT;
+}
+
+/** @brief Configure VDDR regulation mode during STANDBY.
+ *
+ * Preserves the regulator selection bit in @ref PMCTL_VDDRCTL.
+ *
+ * @param[in] mode @ref PMCTL_VDDRCTL_STBY_NORMAL (duty-cycled) or
+ *                 @ref PMCTL_VDDRCTL_STBY_PSEUDO (continuous).
+ */
+void pmctl_set_standby_vddr_mode(uint32_t mode)
+{
+	uint32_t reg = PMCTL_VDDRCTL & ~PMCTL_VDDRCTL_STBY;
+
+	PMCTL_VDDRCTL = reg | (mode & PMCTL_VDDRCTL_STBY);
+}
+
+/** @brief Read the 8-bit ROM/application boot status code.
+ *
+ * @returns Boot status byte from @ref PMCTL_BOOTSTA.
+ */
+uint8_t pmctl_get_boot_status(void)
+{
+	return (uint8_t)(PMCTL_BOOTSTA & PMCTL_BOOTSTA_FLAG_MASK);
+}
+
+/** @brief Read the 18-bit always-on persistent flags register.
+ *
+ * @returns Active flag bitmask from @ref PMCTL_AONRSTA1.
+ */
+uint32_t pmctl_get_aon_flags(void)
+{
+	return PMCTL_AONRSTA1 & PMCTL_AONR1_FLAG_MASK;
+}
+
+/** @brief Set bits in the 18-bit always-on persistent flags register.
+ *
+ * @param[in] flags Bitmask of flags to set (bits [17:0]).
+ */
+void pmctl_set_aon_flags(uint32_t flags)
+{
+	PMCTL_AONRSET1 = flags & PMCTL_AONR1_FLAG_MASK;
+}
+
+/** @brief Clear bits in the 18-bit always-on persistent flags register.
+ *
+ * @param[in] flags Bitmask of flags to clear (bits [17:0]).
+ */
+void pmctl_clear_aon_flags(uint32_t flags)
+{
+	PMCTL_AONRCLR1 = flags & PMCTL_AONR1_FLAG_MASK;
 }
 
 /**@}*/
