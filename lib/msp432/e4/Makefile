@@ -31,15 +31,26 @@ TGT_CFLAGS	= -Os \
 		  -Wundef -Wshadow \
 		  -I../../../include -fno-common \
 		  -mcpu=cortex-m4 -mthumb $(FP_FLAGS) \
-		  -Wstrict-prototypes \
 		  -ffunction-sections -fdata-sections -MD -DMSP432E4
 TGT_CFLAGS      += $(DEBUG_FLAGS)
 TGT_CFLAGS	+= $(STANDARD_FLAGS)
-# ARFLAGS	= rcsv
 ARFLAGS		= rcs
 
+OBJS += adc.o
+OBJS += can.o
+OBJS += crc.o
+OBJS += eeprom.o
+OBJS += flash.o
 OBJS += gpio.o
+OBJS += i2c.o
+OBJS += pwm.o
+OBJS += ssi.o
 OBJS += systemcontrol.o
+OBJS += timer.o
+OBJS += uart.o
+OBJS += udma.o
+OBJS += usb.o
+OBJS += watchdog.o
 
 VPATH += ../:../../cm3:../common
 

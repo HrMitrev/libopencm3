@@ -148,7 +148,49 @@ static inline uint32_t cm_mask_faults(uint32_t mask)
 	__asm__ __volatile__ ("MSR FAULTMASK, %0" : : "r" (mask));
 	return old;
 }
+
+/*---------------------------------------------------------------------------*/
+/** @brief Cortex M Read BASEPRI register
+ *
+ * @returns uint32_t current BASEPRI priority mask value
+ */
+__attribute__((always_inline))
+static inline uint32_t cm_get_basepri(void)
+{
+	uint32_t result;
+	__asm__ __volatile__ ("MRS %0, BASEPRI" : "=r" (result));
+	return result;
+}
+
+/*---------------------------------------------------------------------------*/
+/** @brief Cortex M Write BASEPRI register
+ *
+ * Masks all exceptions with priority number >= @p basepri (0 disables masking).
+ *
+ * @param[in] basepri uint32_t New BASEPRI priority mask value
+ */
+__attribute__((always_inline))
+static inline void cm_set_basepri(uint32_t basepri)
+{
+	__asm__ __volatile__ ("MSR BASEPRI, %0" : : "r" (basepri) : "memory");
+}
 #endif
+
+/*---------------------------------------------------------------------------*/
+/** @brief Cortex M Wait For Interrupt */
+__attribute__((always_inline))
+static inline void cm_wfi(void)
+{
+	__asm__ __volatile__ ("wfi" : : : "memory");
+}
+
+/*---------------------------------------------------------------------------*/
+/** @brief Cortex M No Operation */
+__attribute__((always_inline))
+static inline void cm_nop(void)
+{
+	__asm__ __volatile__ ("nop");
+}
 
 /**@}*/
 

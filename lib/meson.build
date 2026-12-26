@@ -42,6 +42,9 @@ endif
 if target_platform == 'lm4f' or target_platform == 'all'
 	subdir('lm4f')
 endif
+if target_platform.startswith('msp432') or target_platform == 'all'
+	subdir('msp432')
+endif
 if target_platform == 'cc23xx' or target_platform == 'all'
 	subdir('cc23xx')
 endif

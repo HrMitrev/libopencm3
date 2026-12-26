@@ -2453,7 +2453,8 @@
 enum gpio_mode {
 	GPIO_MODE_OUTPUT, /**< Configure pin as output */
 	GPIO_MODE_INPUT, /**< Configure pin as input */
-	GPIO_MODE_ANALOG /**< Configure pin as analog function */
+	GPIO_MODE_ANALOG, /**< Configure pin as analog function */
+	GPIO_MODE_AF /**< Configure pin as digital alternate function */
 };
 
 /** @brief GPIO Pull-Up/Pull-Down Definitions */
@@ -2507,6 +2508,7 @@ void gpio_configure_trigger(uint32_t gpioport, enum gpio_trigger trigger,
 	uint8_t gpios);
 void gpio_set(uint32_t gpioport, uint8_t gpios);
 void gpio_clear(uint32_t gpioport, uint8_t gpios);
+void gpio_write_pins(uint32_t gpioport, uint8_t gpios, uint8_t val);
 uint8_t gpio_get(uint32_t gpioport, uint8_t gpios);
 void gpio_toggle(uint32_t gpioport, uint8_t gpios);
 uint8_t gpio_port_read(uint32_t gpioport);
@@ -2516,6 +2518,14 @@ void gpio_disable_interrupts(uint32_t gpioport, uint8_t gpios);
 void gpio_unlock_commit(uint32_t gpioport, uint8_t gpios);
 uint8_t gpio_is_interrupt_source(uint32_t gpioport, uint8_t gpios);
 void gpio_clear_interrupt_flag(uint32_t gpioport, uint8_t gpios);
+void gpio_enable_dma_trigger(uint32_t gpioport, uint8_t gpios);
+void gpio_disable_dma_trigger(uint32_t gpioport, uint8_t gpios);
+void gpio_enable_adc_trigger(uint32_t gpioport, uint8_t gpios);
+void gpio_disable_adc_trigger(uint32_t gpioport, uint8_t gpios);
+void gpio_enable_dma_interrupt(uint32_t gpioport);
+void gpio_disable_dma_interrupt(uint32_t gpioport);
+bool gpio_is_dma_interrupt_source(uint32_t gpioport);
+void gpio_clear_dma_interrupt_flag(uint32_t gpioport);
 
 END_DECLS
 

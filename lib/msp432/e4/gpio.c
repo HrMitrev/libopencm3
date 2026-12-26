@@ -69,9 +69,14 @@ void gpio_mode_setup(uint32_t gpioport, enum gpio_mode mode,
 		GPIO_AMSEL(gpioport) &= ~gpios;
 		break;
 	case GPIO_MODE_ANALOG:
-		GPIO_AFSEL(gpioport) |= gpios;
+		GPIO_DIR(gpioport) &= ~gpios;
 		GPIO_DEN(gpioport) &= ~gpios;
 		GPIO_AMSEL(gpioport) |= gpios;
+		break;
+	case GPIO_MODE_AF:
+		GPIO_AFSEL(gpioport) |= gpios;
+		GPIO_DEN(gpioport) |= gpios;
+		GPIO_AMSEL(gpioport) &= ~gpios;
 		break;
 	default:
 		/* Don't do anything */
@@ -137,8 +142,6 @@ void gpio_set_output_options(uint32_t gpioport,
 	} else {
 		GPIO_ODR(gpioport) &= ~gpios;
 	}
-
-	GPIO_PP(gpioport) |= GPIO_PP_EDE;
 
 	for (i = 0; i < 8; i++) {
 		pin_mask = (1 << i);
@@ -308,6 +311,19 @@ void gpio_clear(uint32_t gpioport, uint8_t gpios)
 	GPIO_DATA(gpioport)[gpios] = 0x0;
 }
 
+/** @brief General Purpose Input/Outputs Write Masked Group of Pins Atomic
+ *
+ * Atomically writes @p val only to the pins selected by @p gpios.
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ * @param[in] gpios Pin mask @ref gpio_pin_id
+ * @param[in] val   Bit values to write to the masked pins
+ */
+void gpio_write_pins(uint32_t gpioport, uint8_t gpios, uint8_t val)
+{
+	GPIO_DATA(gpioport)[gpios] = val;
+}
+
 /** @brief General Purpose Input/Outputs Read a Group of Pins
  *
  * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
@@ -445,4 +461,81 @@ uint8_t gpio_is_interrupt_source(uint32_t gpioport, uint8_t gpios)
 void gpio_clear_interrupt_flag(uint32_t gpioport, uint8_t gpios)
 {
 	GPIO_ICR(gpioport) |= gpios;
+}
+
+/** @brief Enable uDMA Trigger Generation on Selected Pins
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ * @param[in] gpios    Pin identifiers @ref gpio_pin_id
+ */
+void gpio_enable_dma_trigger(uint32_t gpioport, uint8_t gpios)
+{
+	GPIO_DMACTL(gpioport) |= gpios;
+}
+
+/** @brief Disable uDMA Trigger Generation on Selected Pins
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ * @param[in] gpios    Pin identifiers @ref gpio_pin_id
+ */
+void gpio_disable_dma_trigger(uint32_t gpioport, uint8_t gpios)
+{
+	GPIO_DMACTL(gpioport) &= ~gpios;
+}
+
+/** @brief Enable ADC Trigger Generation on Selected Pins
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ * @param[in] gpios    Pin identifiers @ref gpio_pin_id
+ */
+void gpio_enable_adc_trigger(uint32_t gpioport, uint8_t gpios)
+{
+	GPIO_ADCCTL(gpioport) |= gpios;
+}
+
+/** @brief Disable ADC Trigger Generation on Selected Pins
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ * @param[in] gpios    Pin identifiers @ref gpio_pin_id
+ */
+void gpio_disable_adc_trigger(uint32_t gpioport, uint8_t gpios)
+{
+	GPIO_ADCCTL(gpioport) &= ~gpios;
+}
+
+/** @brief Enable GPIO uDMA Done Interrupt (@ref GPIO_IM_DMAIME)
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ */
+void gpio_enable_dma_interrupt(uint32_t gpioport)
+{
+	GPIO_IM(gpioport) |= GPIO_IM_DMAIME;
+}
+
+/** @brief Disable GPIO uDMA Done Interrupt (@ref GPIO_IM_DMAIME)
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ */
+void gpio_disable_dma_interrupt(uint32_t gpioport)
+{
+	GPIO_IM(gpioport) &= ~GPIO_IM_DMAIME;
+}
+
+/** @brief Check Whether GPIO uDMA Done Interrupt Is Pending
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ * @returns true if @ref GPIO_MIS_DMAMIS is set.
+ */
+bool gpio_is_dma_interrupt_source(uint32_t gpioport)
+{
+	return (GPIO_MIS(gpioport) & GPIO_MIS_DMAMIS) != 0U;
+}
+
+/** @brief Clear GPIO uDMA Done Interrupt Flag (@ref GPIO_ICR_DMAIC)
+ *
+ * @param[in] gpioport GPIO block register address base @ref gpio_reg_base
+ */
+void gpio_clear_dma_interrupt_flag(uint32_t gpioport)
+{
+	GPIO_ICR(gpioport) = GPIO_ICR_DMAIC;
 }

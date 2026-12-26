@@ -635,6 +635,8 @@
 @{*/
 /** Oscillator Range */
 #define SYSCTL_MOSCCTL_OSCRNG   (1 << 4)
+/** Single-Ended Oscillator Source */
+#define SYSCTL_MOSCCTL_SESRC    (1 << 5)
 /** Power Down */
 #define SYSCTL_MOSCCTL_PWRDN    (1 << 3)
 /** No MOSC or Crystal Connected */
@@ -660,12 +662,16 @@
 #define SYSCTL_RSCLKCFG_PLLSRC_SHIFT    (24)
 /** PLL Source Mask */
 #define SYSCTL_RSCLKCFG_PLLSRC_MASK     (0xF)
+/** PLL Source - PIOSC */
+#define SYSCTL_RSCLKCFG_PLLSRC_PIOSC    (0x0)
 /** PLL Source - MOSC */
 #define SYSCTL_RSCLKCFG_PLLSRC_MOSC     (0x3)
 /** Oscillator Source Shift */
 #define SYSCTL_RSCLKCFG_OSCSRC_SHIFT    (20)
 /** Oscillator Source Mask */
 #define SYSCTL_RSCLKCFG_OSCSRC_MASK     (0xF)
+/** Oscillator Source - PIOSC */
+#define SYSCTL_RSCLKCFG_OSCSRC_PIOSC    (0x0)
 /** Oscillator Source - LFIOSC */
 #define SYSCTL_RSCLKCFG_OSCSRC_LFIOSC   (0x2)
 /** Oscillator Source - MOSC */
@@ -696,6 +702,8 @@
  * 100 < f <= 120                 |  0x6 (3.5)    |  0x0        |  0x5       |
  *
 @{*/
+/** Must-be-one reserved bits in SYSCTL_MEMTIM0 */
+#define SYSCTL_MEMTIM0_MB1              (0x00100010U)
 /** EEPROM Clock High Time Shift */
 #define SYSCTL_MEMTIM0_EBCHT_SHIFT      (22)
 /** EEPROM Clock High Time Mask */
@@ -1447,6 +1455,34 @@ enum msp432_periph {
 
 #undef _REG_BIT
 
+/** @brief Oscillator source selection */
+enum sysctl_osc_src {
+	SYSCTL_OSC_PIOSC,
+	SYSCTL_OSC_MOSC,
+	SYSCTL_OSC_LFIOSC,
+	SYSCTL_OSC_RTCOSC
+};
+
+/** @brief External crystal frequency selection */
+enum sysctl_xtal {
+	SYSCTL_XTAL_5MHZ = 0,
+	SYSCTL_XTAL_6MHZ,
+	SYSCTL_XTAL_8MHZ,
+	SYSCTL_XTAL_10MHZ,
+	SYSCTL_XTAL_12MHZ,
+	SYSCTL_XTAL_16MHZ,
+	SYSCTL_XTAL_18MHZ,
+	SYSCTL_XTAL_20MHZ,
+	SYSCTL_XTAL_24MHZ,
+	SYSCTL_XTAL_25MHZ
+};
+
+/** @brief PLL VCO frequency selection */
+enum sysctl_vco {
+	SYSCTL_VCO_320MHZ = 0,
+	SYSCTL_VCO_480MHZ = 1
+};
+
 /* Function prototypes ------------------------------------------------------ */
 
 BEGIN_DECLS
@@ -1458,11 +1494,28 @@ void sysctl_periph_clock_disable(enum msp432_clock_mode clock_mode,
 
 void sysctl_periph_reset(enum msp432_periph periph);
 void sysctl_periph_clear_reset(enum msp432_periph periph);
+void sysctl_periph_reset_pulse(enum msp432_periph periph);
 
 bool sysctl_periph_is_present(enum msp432_periph periph);
 bool sysctl_periph_is_ready(enum msp432_periph periph);
 void sysctl_periph_set_power_state(enum msp432_power_mode power_mode,
 				enum msp432_periph periph);
+void sysctl_periph_enable_and_wait(enum msp432_periph periph);
+
+uint32_t sysctl_clock_setup_pll(enum sysctl_osc_src osc,
+				enum sysctl_xtal xtal,
+				enum sysctl_vco vco,
+				uint32_t target_hz);
+uint32_t sysctl_clock_setup_osc(enum sysctl_osc_src osc,
+				enum sysctl_xtal xtal,
+				uint32_t target_hz);
+uint32_t sysctl_get_sysclk_hz(void);
+void sysctl_delay(uint32_t count);
+
+uint32_t sysctl_get_reset_cause(void);
+void sysctl_clear_reset_cause(uint32_t causes);
+void sysctl_set_altclk_src(uint32_t src);
+void sysctl_config_clock_out(uint32_t src, uint8_t div, bool enable);
 
 END_DECLS
 

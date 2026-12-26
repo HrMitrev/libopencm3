@@ -12,6 +12,7 @@ option(
 		'stm32g4',
 		'stm32l4',
 		'lm4f',
+		'msp432e4',
 		'cc23xx',
 	],
 	value: 'all',

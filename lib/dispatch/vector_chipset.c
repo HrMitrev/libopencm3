@@ -12,6 +12,8 @@
 #	include "../stm32/l4/vector_chipset.c"
 #elif defined(LM4F)
 #	include "../lm4f/vector_chipset.c"
+#elif defined(MSP432E4)
+#	include "../msp432/e4/vector_chipset.c"
 #elif defined(LPC43XX_M4)
 #	include "../lpc43xx/m4/vector_chipset.c"
 #elif defined(VF6XX)
